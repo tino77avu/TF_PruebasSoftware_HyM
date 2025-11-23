@@ -1,0 +1,227 @@
+<!-- templates/fragments/footer.html -->
+<div th:fragment="footer">
+    <footer class="footer footer-gradient py-5 mt-5 text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33) !important; color: #fff !important;">
+        <div class="container">
+            <div class="row g-5">
+
+                <!-- Columna 1 -->
+                <div class="col-lg-5">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="fw-bold fs-4">A&amp;M Designers</span>
+                        <span class="badge rounded-pill ms-2" style="background:#111;color:#ffd35c;">Eventos</span>
+                    </div>
+
+                    <p class="fs-5 lh-lg mb-4" style="color: white !important;">
+                        A&amp;M Designers es una empresa especialista en la organización y
+                        realización de todo tipo de eventos sociales, contamos con profesionales
+                        especialistas y responsables, que trabajan con responsabilidad, pasión y
+                        creatividad en todo el proceso de tu evento.
+                    </p>
+
+                    <div class="d-flex align-items-center gap-3">
+                        <a class="social-btn-img" href="#" aria-label="Facebook">
+                            <img src="/img/icons/f.png" alt="Facebook" width="24" height="24" style="filter: brightness(0) invert(1) brightness(1.5);">
+                        </a>
+                        <a class="social-btn-img" href="#" aria-label="Instagram">
+                            <img src="/img/icons/i.png" alt="Instagram" width="24" height="24" style="filter: brightness(0) invert(1) brightness(1.5);">
+                        </a>
+                        <a class="social-btn-img" href="#" aria-label="YouTube">
+                            <img src="/img/icons/y.png" alt="YouTube" width="24" height="24" style="filter: brightness(0) invert(1) brightness(1.5);">
+                        </a>
+                        <a class="social-btn-img" href="#" aria-label="TikTok">
+                            <img src="/img/icons/t.png" alt="TikTok" width="24" height="24" style="filter: brightness(0) invert(1) brightness(1.5);">
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Columna 2 -->
+                <div class="col-lg-3">
+                    <h5 class="fw-bold text-white mb-3">Extra Links</h5>
+                    <ul class="list-unstyled lh-lg mb-0" style="color: white !important;">
+                        <li class="d-flex align-items-center">
+                            <img class="li-ico" src="/img/icons/f.png" alt="" width="18" height="18" style="filter: brightness(0) invert(1) brightness(1.5);">
+                            <span class="ms-2" style="color: white !important;">Facebook</span>
+                        </li>
+                        <li class="d-flex align-items-center">
+                            <img class="li-ico" src="/img/icons/i.png" alt="" width="18" height="18" style="filter: brightness(0) invert(1) brightness(1.5);">
+                            <span class="ms-2" style="color: white !important;">Instagram</span>
+                        </li>
+                        <li class="d-flex align-items-center">
+                            <img class="li-ico" src="/img/icons/y.png" alt="" width="18" height="18" style="filter: brightness(0) invert(1) brightness(1.5);">
+                            <span class="ms-2" style="color: white !important;">YouTube</span>
+                        </li>
+                        <li class="d-flex align-items-center">
+                            <img class="li-ico" src="/img/icons/t.png" alt="" width="18" height="18" style="filter: brightness(0) invert(1) brightness(1.5);">
+                            <span class="ms-2" style="color: white !important;">TikTok</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Columna 3 -->
+                <div class="col-lg-4">
+                    <h5 class="fw-bold text-white mb-3">Contáctanos</h5>
+                    <div class="d-flex flex-column gap-3" style="color: white !important;">
+                        <div>
+                            <small class="text-uppercase d-block fw-semibold" style="color: white !important;">Dirección</small>
+                            <span style="color: white !important;">URB. San Diego - SMP, Lima, Perú</span>
+                        </div>
+
+                        <div>
+                            <small class="text-uppercase d-block fw-semibold" style="color: white !important;">Celular</small>
+                            <span style="color: white !important;">987 549 347</span>
+                        </div>
+
+                        <div>
+                            <small class="text-uppercase d-block fw-semibold" style="color: white !important;">Correo electrónico</small>
+                            <span style="color: white !important;">ventas.anydesigners@gmail.com</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr class="my-4" style="border-color: rgba(255,255,255,.35)">
+
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                <small style="color: white !important;">© 2025 A&amp;M Designers — Todos los derechos reservados.</small>
+                <small style="color: white !important;">Hecho con <span style="color:#ff3b9a">♥</span> para tus eventos.</small>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Botón flotante de WhatsApp -->
+    <a href="https://wa.me/51987549347?text=Hola,%20me%20interesa%20saber%20m%C3%A1s%20sobre%20sus%20servicios" 
+       target="_blank" 
+       class="whatsapp-float" 
+       title="Contáctanos por WhatsApp">
+        <img src="/img/icons8-whatsapp.gif" alt="WhatsApp" class="whatsapp-icon">
+    </a>
+    
+    <!-- Botón flotante de Carrito -->
+    <a href="#" 
+       class="carrito-float" 
+       title="Carrito de Compras"
+       onclick="if(typeof mostrarCarrito === 'function') { mostrarCarrito(); } return false;">
+        <img src="/img/icons8-carrito-de-compras.gif" alt="Carrito" class="carrito-icon">
+        <span id="carrito-contador" class="carrito-contador">0</span>
+    </a>
+    
+    <!-- Modal del Carrito (incluido globalmente) -->
+    <div th:replace="~{fragments/carrito-modal :: carrito-modal}"></div>
+    
+    <style>
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 20px;
+            right: 20px;
+            border-radius: 50px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .whatsapp-float:hover {
+            transform: scale(1.1);
+            box-shadow: 3px 3px 5px #666;
+        }
+        
+        .whatsapp-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50px;
+        }
+        
+        .carrito-float {
+            position: fixed !important;
+            width: 60px !important;
+            height: 60px !important;
+            bottom: 20px !important;
+            left: 20px !important;
+            border-radius: 50px !important;
+            box-shadow: 2px 2px 3px #999 !important;
+            z-index: 1000 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            text-decoration: none !important;
+            transition: all 0.3s ease !important;
+            overflow: visible !important;
+        }
+        
+        .carrito-float:hover {
+            transform: scale(1.1) !important;
+            box-shadow: 3px 3px 5px #666 !important;
+        }
+        
+        .carrito-icon {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: contain !important;
+            border-radius: 50px !important;
+        }
+        
+        .carrito-contador {
+            position: absolute !important;
+            top: -8px !important;
+            right: -8px !important;
+            background-color: #dc3545 !important;
+            color: white !important;
+            border-radius: 50% !important;
+            width: 28px !important;
+            height: 28px !important;
+            display: none !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 14px !important;
+            font-weight: bold !important;
+            border: 3px solid white !important;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4) !important;
+            z-index: 1001 !important;
+            line-height: 1 !important;
+        }
+    </style>
+    
+    <script>
+        // Actualizar contador del carrito
+        function actualizarContadorCarrito() {
+            const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+            const totalItems = carrito.reduce((sum, item) => sum + item.cantidad, 0);
+            const contador = document.getElementById('carrito-contador');
+            if (contador) {
+                contador.textContent = totalItems;
+                if (totalItems > 0) {
+                    contador.style.display = 'flex';
+                    contador.style.visibility = 'visible';
+                } else {
+                    contador.style.display = 'none';
+                    contador.style.visibility = 'hidden';
+                }
+            }
+        }
+        
+        // Actualizar contador al cargar la página
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', actualizarContadorCarrito);
+        } else {
+            actualizarContadorCarrito();
+        }
+        
+        // También actualizar cuando cambia el localStorage (para sincronizar entre pestañas)
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'carrito') {
+                actualizarContadorCarrito();
+            }
+        });
+    </script>
+    
+    <!-- Script global del carrito (debe cargarse después de Bootstrap) -->
+    <script src="/js/carrito-global.js" th:src="@{/js/carrito-global.js}"></script>
+</div>

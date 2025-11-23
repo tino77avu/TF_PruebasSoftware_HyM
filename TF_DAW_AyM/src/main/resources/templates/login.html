@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AyM DESIGNERS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+    </style>
+    
+    <style>
+        :root{ --rosa:#FF69B4; --dorado:#FFD700; --fondo:#FFF8F9; --texto:#333; }
+        body{ background:var(--fondo); color:var(--texto); font-family:'Segoe UI',sans-serif; margin:0; padding:0; }
+        .login-card{ max-width:430px; width:100%; border:0; border-radius:14px; overflow:hidden; box-shadow:0 14px 35px rgba(0,0,0,.12); }
+        .login-top{ height:10px; background:linear-gradient(90deg,var(--rosa),var(--dorado)); }
+        .login-bottom{ height:10px; background:linear-gradient(90deg,var(--dorado),var(--rosa)); }
+        .btn-primary{ background:var(--rosa); border:none; } .btn-primary:hover{ background:#ff86c2; }
+        a.link-rosa{ color:var(--rosa); text-decoration:none; } a.link-rosa:hover{ text-decoration:underline; }
+    </style>
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="container d-flex justify-content-center align-items-start py-5">
+    <div class="login-card bg-white">
+        <div class="login-top"></div>
+        <div class="p-4 p-md-5">
+            <h1 class="h4 fw-bold text-center mb-4">Iniciar Sesión</h1>
+
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <span th:text="${error}">Error</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" id="mensajeExito" role="alert">
+                <span th:text="${msg}">Mensaje</span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <form id="loginForm" th:action="@{/login}" method="post" novalidate>
+                <div class="mb-3">
+                    <label class="form-label" for="usuario">Correo electrónico</label>
+                    <input id="usuario" name="usuario" type="email" class="form-control" placeholder="tu.correo@ejemplo.com" required>
+                    <div class="invalid-feedback">Ingresa tu correo electrónico.</div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label" for="clave">Contraseña</label>
+                    <input id="clave" name="clave" type="password" class="form-control" placeholder="••••••" required>
+                    <div class="invalid-feedback">Ingresa tu contraseña.</div>
+                </div>
+
+                <button class="btn btn-primary w-100" type="submit">Ingresar</button>
+
+                    <div class="d-flex justify-content-between mt-3">
+                        <a class="link-rosa" th:href="@{/recuperar-contrasena}">¿Olvidaste tu contraseña?</a>
+                        <a class="link-rosa" th:href="@{/registro}">Registrarse</a>
+                    </div>
+            </form>
+        </div>
+        <div class="login-bottom"></div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const form = document.getElementById('loginForm');
+        const usuarioInput = document.getElementById('usuario');
+        const claveInput = document.getElementById('clave');
+
+        form.addEventListener('submit', function (event) {
+            let hasError = false;
+
+            [usuarioInput, claveInput].forEach(input => {
+                const value = input.value.trim();
+                if (!value) {
+                    input.classList.add('is-invalid');
+                    hasError = true;
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            });
+
+            if (hasError) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        });
+
+        [usuarioInput, claveInput].forEach(input => {
+            input.addEventListener('input', () => {
+                if (input.value.trim()) {
+                    input.classList.remove('is-invalid');
+                }
+            });
+        });
+    })();
+    
+    // Ocultar mensaje de éxito después de 1.5 segundos
+    document.addEventListener('DOMContentLoaded', function() {
+        const mensajeExito = document.getElementById('mensajeExito');
+        if (mensajeExito) {
+            setTimeout(function() {
+                mensajeExito.style.transition = 'opacity 0.5s ease';
+                mensajeExito.style.opacity = '0';
+                setTimeout(function() {
+                    mensajeExito.style.display = 'none';
+                }, 500);
+            }, 1500);
+        }
+    });
+</script>
+</body>
+</html>

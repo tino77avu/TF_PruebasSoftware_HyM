@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ver Eventos - AyM Designers</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 24px;
+        }
+
+        .badge-estado {
+            font-size: 0.85rem;
+            padding: 0.45rem 0.75rem;
+            border-radius: 999px;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-programado { background-color: #0d6efd !important; }
+        .badge-proceso { background-color: #ffc107 !important; color: #212529 !important; }
+        .badge-completado { background-color: #198754 !important; }
+        .badge-cancelado { background-color: #dc3545 !important; }
+
+        .filters-card label {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .table thead th {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            color: #6c757d;
+        }
+        
+        .btn-group .btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .btn-group .btn i {
+            font-size: 0.9rem;
+        }
+        
+        #mensajeExito, #mensajeError {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            min-width: 400px;
+            max-width: 600px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-6 fw-bold mb-2">Listado de Eventos</h1>
+        <p class="mb-0">Consulta, filtra y gestiona los eventos programados para nuestros clientes</p>
+    </div>
+</section>
+
+<main class="container pb-5">
+    <!-- Mensajes de éxito/error -->
+    <div id="mensajeExito" class="alert alert-success d-none" role="alert"></div>
+    <div id="mensajeError" class="alert alert-danger d-none" role="alert"></div>
+    
+    <div class="card border-0 shadow-sm filters-card">
+        <div class="card-body">
+            <form th:action="@{/eventos}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="cliente" class="form-label">Cliente</label>
+                    <select id="cliente" name="cliente" class="form-select">
+                        <option value="">Todos los clientes</option>
+                        <option th:each="cliente : ${clientes}"
+                                th:value="${cliente}"
+                                th:text="${cliente}"
+                                th:selected="${cliente == clienteFiltro}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4 col-xl-3">
+                    <label for="fecha" class="form-label">Fecha del evento</label>
+                    <input type="date"
+                           id="fecha"
+                           name="fecha"
+                           class="form-control"
+                           th:value="${fechaFiltro}">
+                </div>
+                <div class="col-md-4 col-xl-3">
+                    <label for="estado" class="form-label">Estado</label>
+                    <select id="estado" name="estado" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option th:each="estadoOpcion : ${estados}"
+                                th:value="${estadoOpcion}"
+                                th:text="${estadoOpcion}"
+                                th:selected="${estadoOpcion == estadoFiltro}"></option>
+                    </select>
+                </div>
+                <div class="col-12 col-xl-2 text-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        <i class="fas fa-search me-1"></i> Buscar
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" th:onclick="'window.location.href=\'' + @{/eventos} + '\''">
+                        Limpiar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mt-4">
+        <div class="card-body">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-3">
+                <div>
+                    <h5 class="mb-1 fw-bold">Eventos encontrados: <span th:text="${totalEventos}">0</span></h5>
+                    <small class="text-muted">Mostrando resultados según filtros seleccionados.</small>
+                </div>
+                <div class="text-md-end">
+                    <span class="fw-semibold text-muted">Monto estimado total: </span>
+                    <span class="fs-5 fw-bold text-success">
+                        S/
+                        <span th:text="${#numbers.formatDecimal(montoTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width: 70px;">#</th>
+                        <th>Cliente &amp; Lugar</th>
+                        <th class="text-center">Fecha Entrega</th>
+                        <th class="text-center">Fecha Recojo</th>
+                        <th class="text-center">Estado</th>
+                        <th class="text-center">Envío</th>
+                        <th class="text-end">Monto Total</th>
+                        <th class="text-center" style="width: 150px;">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${reservas == null or reservas.isEmpty()}">
+                        <td colspan="8" class="text-center py-4 text-muted">
+                            <i class="fas fa-calendar-times fa-2x mb-2"></i>
+                            <div>Sin reservas para los filtros seleccionados.</div>
+                        </td>
+                    </tr>
+                    <tr th:each="reserva : ${reservas}">
+                        <td class="text-center fw-bold" th:text="${reserva.reservaID}">1</td>
+                        <td>
+                            <div class="fw-semibold" th:text="${reserva.clienteID != null ? (nombresClientes.get(reserva.clienteID) ?: 'N/A') : 'N/A'}">Cliente</div>
+                            <small class="text-muted" th:text="${reserva.lugar ?: '—'}">Lugar</small>
+                        </td>
+                        <td class="text-center">
+                            <div th:if="${reserva.fechaEntrega != null}" th:text="${#temporals.format(reserva.fechaEntrega, 'dd/MM/yyyy HH:mm')}">10/11/2025 14:00</div>
+                            <div th:if="${reserva.fechaEntrega == null}" class="text-muted">—</div>
+                        </td>
+                        <td class="text-center">
+                            <div th:if="${reserva.fechaRecojo != null}" th:text="${#temporals.format(reserva.fechaRecojo, 'dd/MM/yyyy HH:mm')}">12/11/2025 18:00</div>
+                            <div th:if="${reserva.fechaRecojo == null}" class="text-muted">—</div>
+                        </td>
+                        <td class="text-center">
+                            <span th:if="${reserva.estado != null and reserva.estado.toUpperCase() == 'PENDIENTE'}" 
+                                  class="badge badge-estado badge-programado"
+                                  th:text="${reserva.estado}">PENDIENTE</span>
+                            <span th:if="${reserva.estado != null and reserva.estado.toUpperCase() == 'EN PROCESO'}" 
+                                  class="badge badge-estado badge-proceso"
+                                  th:text="${reserva.estado}">EN PROCESO</span>
+                            <span th:if="${reserva.estado != null and reserva.estado.toUpperCase() == 'COMPLETADO'}" 
+                                  class="badge badge-estado badge-completado"
+                                  th:text="${reserva.estado}">COMPLETADO</span>
+                            <span th:if="${reserva.estado != null and reserva.estado.toUpperCase() == 'CANCELADO'}" 
+                                  class="badge badge-estado badge-cancelado"
+                                  th:text="${reserva.estado}">CANCELADO</span>
+                            <span th:if="${reserva.estado != null and reserva.estado.toUpperCase() == 'PAGADO'}" 
+                                  class="badge badge-estado badge-completado"
+                                  th:text="${reserva.estado}">PAGADO</span>
+                            <span th:unless="${reserva.estado != null and (reserva.estado.toUpperCase() == 'PENDIENTE' or reserva.estado.toUpperCase() == 'EN PROCESO' or reserva.estado.toUpperCase() == 'COMPLETADO' or reserva.estado.toUpperCase() == 'CANCELADO' or reserva.estado.toUpperCase() == 'PAGADO')}" 
+                                  class="badge badge-estado bg-secondary"
+                                  th:text="${reserva.estado != null ? reserva.estado : 'SIN ESTADO'}">SIN ESTADO</span>
+                        </td>
+                        <td class="text-center">
+                            <span th:if="${estadoEnvioMap != null and estadoEnvioMap.get(reserva.reservaID) != null}">
+                                <span th:if="${estadoEnvioMap.get(reserva.reservaID).name() == 'PENDIENTE'}" 
+                                      class="badge badge-estado badge-programado"
+                                      th:text="${estadoEnvioMap.get(reserva.reservaID).name()}">PENDIENTE</span>
+                                <span th:if="${estadoEnvioMap.get(reserva.reservaID).name() == 'PROGRAMADO'}" 
+                                      class="badge badge-estado badge-programado"
+                                      th:text="${estadoEnvioMap.get(reserva.reservaID).name()}">PROGRAMADO</span>
+                                <span th:if="${estadoEnvioMap.get(reserva.reservaID).name() == 'EN_CAMINO'}" 
+                                      class="badge badge-estado badge-proceso"
+                                      th:text="${estadoEnvioMap.get(reserva.reservaID).name().replace('_', ' ')}">EN CAMINO</span>
+                                <span th:if="${estadoEnvioMap.get(reserva.reservaID).name() == 'ENTREGADO'}" 
+                                      class="badge badge-estado badge-completado"
+                                      th:text="${estadoEnvioMap.get(reserva.reservaID).name()}">ENTREGADO</span>
+                                <span th:if="${estadoEnvioMap.get(reserva.reservaID).name() == 'FINALIZADO'}" 
+                                      class="badge badge-estado badge-completado"
+                                      th:text="${estadoEnvioMap.get(reserva.reservaID).name()}">FINALIZADO</span>
+                                <span th:if="${estadoEnvioMap.get(reserva.reservaID).name() == 'CANCELADO'}" 
+                                      class="badge badge-estado badge-cancelado"
+                                      th:text="${estadoEnvioMap.get(reserva.reservaID).name()}">CANCELADO</span>
+                            </span>
+                            <span th:if="${estadoEnvioMap == null or estadoEnvioMap.get(reserva.reservaID) == null}" 
+                                  class="text-muted">—</span>
+                        </td>
+                        <td class="text-end fw-semibold">S/
+                            <span th:text="${reserva.montoTotal != null ? #numbers.formatDecimal(reserva.montoTotal, 1, 'COMMA', 2, 'POINT') : '0.00'}">0.00</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group" role="group">
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-primary" 
+                                        th:onclick="'verDetalle(' + ${reserva.reservaID} + ')'"
+                                        title="Ver Detalle">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-success" 
+                                        th:if="${reserva.estado != null and reserva.estado.toUpperCase() == 'PENDIENTE'}"
+                                        th:onclick="'pagarReserva(' + ${reserva.reservaID} + ')'"
+                                        title="Pagar">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                </button>
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-danger" 
+                                        th:if="${reserva.estado != null and (reserva.estado.toUpperCase() == 'PENDIENTE' or reserva.estado.toUpperCase() == 'PAGADO') and (estadoEnvioMap == null or estadoEnvioMap.get(reserva.reservaID) == null or (estadoEnvioMap.get(reserva.reservaID).name() != 'ENTREGADO' and estadoEnvioMap.get(reserva.reservaID).name() != 'FINALIZADO'))}"
+                                        th:onclick="'anularReserva(' + ${reserva.reservaID} + ')'"
+                                        title="Anular">
+                                    <i class="fas fa-times-circle"></i>
+                                </button>
+                                <!-- Botón de calificar o mostrar calificación existente -->
+                                <!-- Solo mostrar si puedeCalificarMap es true (PAGADO y ENVIO ENTREGADO) -->
+                                <span th:if="${puedeCalificarMap != null and puedeCalificarMap.get(reserva.reservaID) == true and calificacionMap != null and calificacionMap.containsKey(reserva.reservaID)}" 
+                                      class="d-inline-flex align-items-center gap-1"
+                                      title="Calificación: ${calificacionMap.get(reserva.reservaID).estrellas} estrellas">
+                                    <i th:each="i : ${#numbers.sequence(1, calificacionMap.get(reserva.reservaID).estrellas)}" 
+                                       class="fas fa-star" 
+                                       style="color: #ffc107; font-size: 0.9rem;"></i>
+                                    <i th:each="i : ${#numbers.sequence(calificacionMap.get(reserva.reservaID).estrellas + 1, 5)}" 
+                                       class="far fa-star" 
+                                       style="color: #ddd; font-size: 0.9rem;"></i>
+                                </span>
+                                <button type="button" 
+                                        th:if="${puedeCalificarMap != null and puedeCalificarMap.get(reserva.reservaID) == true and (calificacionMap == null or !calificacionMap.containsKey(reserva.reservaID))}"
+                                        class="btn btn-sm btn-outline-warning" 
+                                        th:onclick="'abrirModalCalificacion(' + ${reserva.reservaID} + ')'"
+                                        title="Calificar Evento"
+                                        style="color: #ffc107;">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Modal de Detalle de Reserva -->
+<div class="modal fade" id="modalDetalleReserva" tabindex="-1" aria-labelledby="modalDetalleReservaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33);">
+                <h5 class="modal-title" id="modalDetalleReservaLabel">
+                    <i class="fas fa-info-circle me-2"></i>Detalle de Reserva #<span id="detalleReservaID"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="detalleReservaContenido">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Cargando detalles...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="background: #f8f9fa;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Calificar Evento -->
+<div class="modal fade" id="modalCalificarEvento" tabindex="-1" aria-labelledby="modalCalificarEventoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(90deg, #ffc107, #ff9800);">
+                <h5 class="modal-title" id="modalCalificarEventoLabel">
+                    <i class="fas fa-star me-2"></i>Calificar Evento #<span id="calificarReservaID"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Calificación</label>
+                    <div class="d-flex justify-content-center gap-2" id="estrellasContainer">
+                        <i class="fas fa-star estrella-calificacion" data-rating="1" style="font-size: 2rem; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                        <i class="fas fa-star estrella-calificacion" data-rating="2" style="font-size: 2rem; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                        <i class="fas fa-star estrella-calificacion" data-rating="3" style="font-size: 2rem; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                        <i class="fas fa-star estrella-calificacion" data-rating="4" style="font-size: 2rem; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                        <i class="fas fa-star estrella-calificacion" data-rating="5" style="font-size: 2rem; color: #ddd; cursor: pointer; transition: color 0.2s;"></i>
+                    </div>
+                    <input type="hidden" id="calificacionEstrellas" value="0">
+                </div>
+                <div class="mb-3">
+                    <label for="calificacionComentario" class="form-label fw-bold">Comentario (opcional)</label>
+                    <textarea class="form-control" id="calificacionComentario" rows="4" placeholder="Escribe tu comentario sobre el evento..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer" style="background: #f8f9fa;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-warning" id="btnConfirmarCalificacion">
+                    <i class="fas fa-star me-2"></i>Aceptar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Anular Reserva -->
+<div class="modal fade" id="modalAnularReserva" tabindex="-1" aria-labelledby="modalAnularReservaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(90deg, #dc3545, #ff6b6b);">
+                <h5 class="modal-title" id="modalAnularReservaLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Anular Reserva #<span id="anularReservaID"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="alert alert-warning mb-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Advertencia:</strong> Esta acción no se puede deshacer. 
+                    <span id="anularMensajeStock" class="d-none">Los productos serán devueltos al inventario.</span>
+                </div>
+                <div id="anularReservaContenido">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-danger" role="status">
+                            <span class="visually-hidden">Cargando...</span>
+                        </div>
+                        <p class="mt-2 text-muted">Cargando detalles...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="background: #f8f9fa;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-danger" id="btnConfirmarAnular">
+                    <i class="fas fa-times-circle me-2"></i>Anular Reserva
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Pasarela de Pago -->
+<div class="modal fade" id="modalPasarelaPago" tabindex="-1" aria-labelledby="modalPasarelaPagoLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33);">
+                <h5 class="modal-title" id="modalPasarelaPagoLabel">
+                    <i class="fas fa-credit-card me-2"></i>Pasarela de Pago
+                </h5>
+            </div>
+            <div class="modal-body p-3">
+                <!-- Información del Evento - Compacta -->
+                <div class="card mb-3" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                    <div class="card-body p-2">
+                        <div class="row g-2 small">
+                            <div class="col-6">
+                                <strong><i class="fas fa-user me-1"></i>Cliente:</strong>
+                                <div id="pagoCliente" class="text-truncate">-</div>
+                            </div>
+                            <div class="col-6">
+                                <strong><i class="fas fa-map-marker-alt me-1"></i>Lugar:</strong>
+                                <div id="pagoLugar" class="text-truncate">-</div>
+                            </div>
+                            <div class="col-6">
+                                <strong><i class="fas fa-calendar me-1"></i>Fecha:</strong>
+                                <div id="pagoFechaEntrega">-</div>
+                            </div>
+                            <div class="col-6">
+                                <strong><i class="fas fa-clock me-1"></i>Hora:</strong>
+                                <div id="pagoHoraEntrega">-</div>
+                            </div>
+                            <div class="col-12 border-top pt-2 mt-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong><i class="fas fa-money-bill-wave me-1"></i>Total:</strong>
+                                    <span class="fs-5 text-success fw-bold" id="pagoTotal">S/ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <form id="formPago" class="needs-validation" novalidate>
+                    <input type="hidden" id="pagoReservaID" name="reservaID">
+                    
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6">
+                            <label for="pagoMonto" class="form-label small fw-bold mb-1">Monto a Pagar *</label>
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text">S/</span>
+                                <input type="number" class="form-control" id="pagoMonto" name="monto" step="0.01" min="0.01" required readonly>
+                            </div>
+                            <div class="invalid-feedback small">
+                                Por favor ingrese un monto válido.
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="pagoMedioPago" class="form-label small fw-bold mb-1">Medio de Pago *</label>
+                            <select class="form-select form-select-sm" id="pagoMedioPago" name="medioPago" required>
+                                <option value="">Seleccione...</option>
+                                <option value="EFECTIVO">Efectivo</option>
+                                <option value="TRANSFERENCIA">Transferencia</option>
+                                <option value="TARJETA">Tarjeta</option>
+                                <option value="YAPE">Yape</option>
+                                <option value="PLIN">Plin</option>
+                                <option value="DEPOSITO">Depósito</option>
+                                <option value="OTRO">Otro</option>
+                            </select>
+                            <div class="invalid-feedback small">
+                                Por favor seleccione un medio de pago.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-2 mb-2">
+                        <div class="col-12">
+                            <label for="pagoReferencia" class="form-label small mb-1">Referencia (Opcional)</label>
+                            <input type="text" class="form-control form-control-sm" id="pagoReferencia" name="referencia" maxlength="100" placeholder="Número de operación, código, etc.">
+                        </div>
+                    </div>
+                    
+                    <div class="row g-2 mb-2">
+                        <div class="col-12">
+                            <label for="pagoObservacion" class="form-label small mb-1">Observación (Opcional)</label>
+                            <textarea class="form-control form-control-sm" id="pagoObservacion" name="observacion" rows="2" maxlength="255" placeholder="Notas adicionales"></textarea>
+                        </div>
+                    </div>
+                    
+                    <div id="pagoMensaje" class="alert d-none small mb-0" role="alert"></div>
+                </form>
+            </div>
+            <div class="modal-footer p-2" style="background: #f8f9fa;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarPago">
+                    <i class="fas fa-times me-1"></i>Cancelar
+                </button>
+                <button type="button" class="btn btn-success btn-sm" id="btnConfirmarPago">
+                    <i class="fas fa-check me-1"></i>Pagar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function verDetalle(reservaID) {
+        const modal = new bootstrap.Modal(document.getElementById('modalDetalleReserva'));
+        const contenido = document.getElementById('detalleReservaContenido');
+        const reservaIDElement = document.getElementById('detalleReservaID');
+        
+        // Mostrar loading
+        contenido.innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-2 text-muted">Cargando detalles...</p>
+            </div>
+        `;
+        reservaIDElement.textContent = reservaID;
+        modal.show();
+        
+        // Cargar detalles via AJAX
+        fetch(`/api/reserva-detalle/${reservaID}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.encontrado) {
+                    contenido.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>No se encontraron detalles para esta reserva.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Formatear fecha y hora
+                const formatearFechaHora = (fechaStr) => {
+                    if (!fechaStr || fechaStr === '') return '—';
+                    try {
+                        const fecha = new Date(fechaStr);
+                        return fecha.toLocaleDateString('es-PE', { 
+                            day: '2-digit', 
+                            month: '2-digit', 
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    } catch (e) {
+                        return fechaStr;
+                    }
+                };
+                
+                const formatearHora = (horaStr) => {
+                    if (!horaStr || horaStr === '') return '—';
+                    return horaStr;
+                };
+                
+                // Construir HTML del detalle
+                let html = `
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-user me-2"></i>Información del Cliente</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="fw-semibold" style="width: 40%;">Cliente:</td>
+                                    <td>${data.cliente || 'N/A'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Contacto:</td>
+                                    <td>${data.contacto || 'N/A'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Teléfono:</td>
+                                    <td>${data.telefonoContacto || 'N/A'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Lugar:</td>
+                                    <td>${data.lugar || 'N/A'}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-calendar-alt me-2"></i>Fechas y Horarios</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="fw-semibold" style="width: 40%;">Fecha Entrega:</td>
+                                    <td>${formatearFechaHora(data.fechaEntrega)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Hora Entrega:</td>
+                                    <td>${formatearHora(data.horaEntrega)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Fecha Recojo:</td>
+                                    <td>${formatearFechaHora(data.fechaRecojo)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Hora Recojo:</td>
+                                    <td>${formatearHora(data.horaRecojo)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Estado:</td>
+                                    <td><span class="badge bg-primary">${data.estado || 'N/A'}</span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                
+                if (data.observaciones && data.observaciones !== '') {
+                    html += `
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-primary mb-2"><i class="fas fa-sticky-note me-2"></i>Observaciones</h6>
+                            <div class="alert alert-light border">
+                                ${data.observaciones}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Tabla de productos
+                if (data.detalles && data.detalles.length > 0) {
+                    html += `
+                        <h6 class="fw-bold text-primary mb-3"><i class="fas fa-boxes me-2"></i>Productos</h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Producto</th>
+                                        <th class="text-center">Cantidad</th>
+                                        <th class="text-end">Precio Unit.</th>
+                                        <th class="text-end">Subtotal</th>
+                                        <th class="text-end">Descuento</th>
+                                        <th class="text-end">Total Línea</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    data.detalles.forEach((detalle, index) => {
+                        const precioUnit = parseFloat(detalle.precioUnitario) || 0;
+                        const cantidad = parseInt(detalle.cantidad) || 0;
+                        const subtotal = parseFloat(detalle.subtotal) || 0;
+                        const descuento = parseFloat(detalle.montoDescuento) || 0;
+                        const totalLinea = parseFloat(detalle.totalLinea) || 0;
+                        
+                        html += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${detalle.productoNombre || 'N/A'}</td>
+                                <td class="text-center">${cantidad}</td>
+                                <td class="text-end">S/ ${precioUnit.toFixed(2)}</td>
+                                <td class="text-end">S/ ${subtotal.toFixed(2)}</td>
+                                <td class="text-end">${descuento > 0 ? 'S/ ' + descuento.toFixed(2) : '—'}</td>
+                                <td class="text-end fw-bold">S/ ${totalLinea.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    const montoTotal = parseFloat(data.montoTotal) || 0;
+                    html += `
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="6" class="text-end fw-bold">TOTAL:</td>
+                                        <td class="text-end fw-bold" style="color: #ff69b4; font-size: 1.1rem;">S/ ${montoTotal.toFixed(2)}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>No hay productos asociados a esta reserva.
+                        </div>
+                    `;
+                }
+                
+                // Agregar sección de calificación si existe
+                if (data.calificacion) {
+                    const estrellas = parseInt(data.calificacion.estrellas) || 0;
+                    const comentario = data.calificacion.comentario || '';
+                    const fechaCalificacion = data.calificacion.fechaCalificacion || '';
+                    
+                    html += `
+                        <div class="mb-4 mt-4 pt-4 border-top">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-star me-2"></i>Calificación</h6>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="fw-semibold">Calificación:</span>
+                                <div class="d-flex gap-1">
+                    `;
+                    
+                    // Estrellas llenas
+                    for (let i = 1; i <= estrellas; i++) {
+                        html += `<i class="fas fa-star" style="color: #ffc107; font-size: 1.2rem;"></i>`;
+                    }
+                    
+                    // Estrellas vacías
+                    for (let i = estrellas + 1; i <= 5; i++) {
+                        html += `<i class="far fa-star" style="color: #ddd; font-size: 1.2rem;"></i>`;
+                    }
+                    
+                    html += `
+                                </div>
+                                <span class="text-muted">(${estrellas} de 5 estrellas)</span>
+                            </div>
+                    `;
+                    
+                    if (comentario && comentario.trim() !== '') {
+                        html += `
+                            <div class="mb-2">
+                                <span class="fw-semibold">Comentario:</span>
+                                <div class="alert alert-light border mt-2">
+                                    ${comentario}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    if (fechaCalificacion) {
+                        try {
+                            const fecha = new Date(fechaCalificacion);
+                            const fechaFormateada = fecha.toLocaleDateString('es-PE', { 
+                                day: '2-digit', 
+                                month: '2-digit', 
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            });
+                            html += `
+                                <div class="text-muted small">
+                                    <i class="fas fa-calendar me-1"></i>Calificado el ${fechaFormateada}
+                                </div>
+                            `;
+                        } catch (e) {
+                            // Si hay error al formatear, no mostrar la fecha
+                        }
+                    }
+                    
+                    html += `</div>`;
+                }
+                
+                contenido.innerHTML = html;
+            })
+            .catch(error => {
+                contenido.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle me-2"></i>Error al cargar los detalles de la reserva. Por favor, intente nuevamente.
+                    </div>
+                `;
+            });
+    }
+    
+    function pagarReserva(reservaID) {
+        // Obtener los datos de la reserva para mostrar en el modal
+        fetch(`/api/reserva-detalle/${reservaID}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.encontrado) {
+                    alert('No se encontraron datos de la reserva.');
+                    return;
+                }
+                
+                // Mostrar el modal de pago
+                mostrarModalPago(reservaID, data);
+            })
+            .catch(error => {
+                alert('Error al cargar los datos de la reserva. Por favor, intente nuevamente.');
+            });
+    }
+    
+    function mostrarModalPago(reservaID, datosReserva) {
+        const modalElement = document.getElementById('modalPasarelaPago');
+        if (!modalElement) {
+            alert('Error: No se encontró el modal de pago.');
+            return;
+        }
+        
+        try {
+            const modal = new bootstrap.Modal(modalElement, {
+                backdrop: 'static',
+                keyboard: false
+            });
+            
+            // Establecer valores en los campos del formulario
+            const pagoReservaID = document.getElementById('pagoReservaID');
+            const pagoMonto = document.getElementById('pagoMonto');
+            
+            if (pagoReservaID) {
+                pagoReservaID.value = reservaID;
+            }
+            if (pagoMonto) {
+                const monto = parseFloat(datosReserva.montoTotal) || 0;
+                pagoMonto.value = monto.toFixed(2);
+            }
+            
+            // Establecer información del evento
+            const pagoCliente = document.getElementById('pagoCliente');
+            const pagoLugar = document.getElementById('pagoLugar');
+            const pagoFechaEntrega = document.getElementById('pagoFechaEntrega');
+            const pagoHoraEntrega = document.getElementById('pagoHoraEntrega');
+            const pagoTotal = document.getElementById('pagoTotal');
+            
+            if (pagoCliente) {
+                pagoCliente.textContent = datosReserva.cliente || '-';
+            }
+            if (pagoLugar) {
+                pagoLugar.textContent = datosReserva.lugar || '-';
+            }
+            if (pagoFechaEntrega) {
+                const fechaStr = datosReserva.fechaEntrega || '-';
+                pagoFechaEntrega.textContent = fechaStr !== '-' ? fechaStr.split('T')[0] : '-';
+            }
+            if (pagoHoraEntrega) {
+                pagoHoraEntrega.textContent = datosReserva.horaEntrega || '-';
+            }
+            if (pagoTotal) {
+                const monto = parseFloat(datosReserva.montoTotal) || 0;
+                pagoTotal.textContent = 'S/ ' + monto.toFixed(2);
+            }
+            
+            // Limpiar mensajes y formulario
+            const mensajeDiv = document.getElementById('pagoMensaje');
+            if (mensajeDiv) {
+                mensajeDiv.classList.add('d-none');
+                mensajeDiv.textContent = '';
+            }
+            const formPago = document.getElementById('formPago');
+            if (formPago) {
+                formPago.classList.remove('was-validated');
+            }
+            
+            modal.show();
+        } catch (error) {
+            alert('Error al mostrar el modal de pago. Por favor, intente nuevamente.');
+        }
+    }
+    
+    function anularReserva(reservaID) {
+        const modal = new bootstrap.Modal(document.getElementById('modalAnularReserva'));
+        const contenido = document.getElementById('anularReservaContenido');
+        const reservaIDElement = document.getElementById('anularReservaID');
+        const mensajeStock = document.getElementById('anularMensajeStock');
+        
+        // Mostrar loading
+        contenido.innerHTML = `
+            <div class="text-center py-4">
+                <div class="spinner-border text-danger" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+                <p class="mt-2 text-muted">Cargando detalles...</p>
+            </div>
+        `;
+        reservaIDElement.textContent = reservaID;
+        modal.show();
+        
+        // Cargar detalles via AJAX
+        fetch(`/api/reserva-detalle/${reservaID}`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data.encontrado) {
+                    contenido.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>No se encontraron detalles para esta reserva.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // Mostrar mensaje de stock si está pagada
+                if (data.estado && data.estado.toUpperCase() === 'PAGADO') {
+                    mensajeStock.classList.remove('d-none');
+                } else {
+                    mensajeStock.classList.add('d-none');
+                }
+                
+                // Formatear fecha y hora
+                const formatearFechaHora = (fechaStr) => {
+                    if (!fechaStr || fechaStr === '') return '—';
+                    try {
+                        const fecha = new Date(fechaStr);
+                        return fecha.toLocaleDateString('es-PE', { 
+                            day: '2-digit', 
+                            month: '2-digit', 
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        });
+                    } catch (e) {
+                        return fechaStr;
+                    }
+                };
+                
+                const formatearHora = (horaStr) => {
+                    if (!horaStr || horaStr === '') return '—';
+                    return horaStr;
+                };
+                
+                // Construir HTML del detalle
+                let html = `
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-user me-2"></i>Información del Cliente</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="fw-semibold" style="width: 40%;">Cliente:</td>
+                                    <td>${data.cliente || 'N/A'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Contacto:</td>
+                                    <td>${data.contacto || 'N/A'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Teléfono:</td>
+                                    <td>${data.telefonoContacto || 'N/A'}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Lugar:</td>
+                                    <td>${data.lugar || 'N/A'}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary mb-3"><i class="fas fa-calendar-alt me-2"></i>Fechas y Horarios</h6>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td class="fw-semibold" style="width: 40%;">Fecha Entrega:</td>
+                                    <td>${formatearFechaHora(data.fechaEntrega)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Hora Entrega:</td>
+                                    <td>${formatearHora(data.horaEntrega)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Fecha Recojo:</td>
+                                    <td>${formatearFechaHora(data.fechaRecojo)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Hora Recojo:</td>
+                                    <td>${formatearHora(data.horaRecojo)}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold">Estado:</td>
+                                    <td><span class="badge bg-primary">${data.estado || 'N/A'}</span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                
+                if (data.observaciones && data.observaciones !== '') {
+                    html += `
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-primary mb-2"><i class="fas fa-sticky-note me-2"></i>Observaciones</h6>
+                            <div class="alert alert-light border">
+                                ${data.observaciones}
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Tabla de productos
+                if (data.detalles && data.detalles.length > 0) {
+                    html += `
+                        <h6 class="fw-bold text-primary mb-3"><i class="fas fa-boxes me-2"></i>Productos</h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Producto</th>
+                                        <th class="text-center">Cantidad</th>
+                                        <th class="text-end">Precio Unit.</th>
+                                        <th class="text-end">Subtotal</th>
+                                        <th class="text-end">Descuento</th>
+                                        <th class="text-end">Total Línea</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    
+                    data.detalles.forEach((detalle, index) => {
+                        const precioUnit = parseFloat(detalle.precioUnitario) || 0;
+                        const cantidad = parseInt(detalle.cantidad) || 0;
+                        const subtotal = parseFloat(detalle.subtotal) || 0;
+                        const descuento = parseFloat(detalle.montoDescuento) || 0;
+                        const totalLinea = parseFloat(detalle.totalLinea) || 0;
+                        
+                        html += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${detalle.productoNombre || 'N/A'}</td>
+                                <td class="text-center">${cantidad}</td>
+                                <td class="text-end">S/ ${precioUnit.toFixed(2)}</td>
+                                <td class="text-end">S/ ${subtotal.toFixed(2)}</td>
+                                <td class="text-end">${descuento > 0 ? 'S/ ' + descuento.toFixed(2) : '—'}</td>
+                                <td class="text-end fw-bold">S/ ${totalLinea.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    const montoTotal = parseFloat(data.montoTotal) || 0;
+                    html += `
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="6" class="text-end fw-bold">TOTAL:</td>
+                                        <td class="text-end fw-bold" style="color: #dc3545; font-size: 1.1rem;">S/ ${montoTotal.toFixed(2)}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>No hay productos asociados a esta reserva.
+                        </div>
+                    `;
+                }
+                
+                contenido.innerHTML = html;
+                
+                // Guardar el reservaID en el botón para usarlo después
+                const btnConfirmarAnular = document.getElementById('btnConfirmarAnular');
+                if (btnConfirmarAnular) {
+                    btnConfirmarAnular.setAttribute('data-reserva-id', reservaID);
+                    btnConfirmarAnular.setAttribute('data-estado', data.estado || '');
+                }
+            })
+            .catch(error => {
+                contenido.innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-circle me-2"></i>Error al cargar los detalles de la reserva. Por favor, intente nuevamente.
+                    </div>
+                `;
+            });
+    }
+    
+    function confirmarAnularReserva() {
+        const btnConfirmarAnular = document.getElementById('btnConfirmarAnular');
+        if (!btnConfirmarAnular) return;
+        
+        const reservaID = btnConfirmarAnular.getAttribute('data-reserva-id');
+        if (!reservaID) {
+            mostrarMensajeError('Error: No se pudo obtener el ID de la reserva.');
+            return;
+        }
+        
+        // Deshabilitar botón y mostrar loading
+        const originalHTML = btnConfirmarAnular.innerHTML;
+        btnConfirmarAnular.disabled = true;
+        btnConfirmarAnular.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Anulando...';
+        
+        fetch(`/api/reserva/${reservaID}/anular`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.exito) {
+                // Cerrar el modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalAnularReserva'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // Mostrar mensaje de éxito en la página
+                mostrarMensajeExito(data.mensaje || 'Reserva anulada exitosamente.');
+                
+                // Recargar la página después de 1.5 segundos
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            } else {
+                // Mostrar mensaje de error
+                mostrarMensajeError(data.mensaje || 'No se pudo anular la reserva.');
+                btnConfirmarAnular.disabled = false;
+                btnConfirmarAnular.innerHTML = originalHTML;
+            }
+        })
+        .catch(error => {
+            mostrarMensajeError('Error al anular la reserva. Por favor, intente nuevamente.');
+            btnConfirmarAnular.disabled = false;
+            btnConfirmarAnular.innerHTML = originalHTML;
+        });
+    }
+    
+    // Función para mostrar mensaje de éxito
+    function mostrarMensajeExito(mensaje) {
+        const mensajeDiv = document.getElementById('mensajeExito');
+        if (mensajeDiv) {
+            mensajeDiv.textContent = mensaje;
+            mensajeDiv.classList.remove('d-none');
+            mensajeDiv.style.transition = 'opacity 0.5s ease-out';
+            
+            // Ocultar después de 1.5 segundos
+            setTimeout(() => {
+                mensajeDiv.style.opacity = '0';
+                setTimeout(() => {
+                    mensajeDiv.classList.add('d-none');
+                    mensajeDiv.style.opacity = '1';
+                }, 500);
+            }, 1500);
+        }
+    }
+    
+    // Función para mostrar mensaje de error
+    function mostrarMensajeError(mensaje) {
+        const mensajeDiv = document.getElementById('mensajeError');
+        if (mensajeDiv) {
+            mensajeDiv.textContent = mensaje;
+            mensajeDiv.classList.remove('d-none');
+            mensajeDiv.style.transition = 'opacity 0.5s ease-out';
+            
+            // Ocultar después de 3 segundos (los errores se muestran más tiempo)
+            setTimeout(() => {
+                mensajeDiv.style.opacity = '0';
+                setTimeout(() => {
+                    mensajeDiv.classList.add('d-none');
+                    mensajeDiv.style.opacity = '1';
+                }, 500);
+            }, 3000);
+        }
+    }
+    
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        // Botón confirmar anular reserva
+        const btnConfirmarAnular = document.getElementById('btnConfirmarAnular');
+        if (btnConfirmarAnular) {
+            btnConfirmarAnular.addEventListener('click', confirmarAnularReserva);
+        }
+        
+        // Event listeners para el modal de pago
+        // Botón cancelar pago
+        const btnCancelarPago = document.getElementById('btnCancelarPago');
+        if (btnCancelarPago) {
+            btnCancelarPago.addEventListener('click', function() {
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalPasarelaPago'));
+                if (modal) {
+                    modal.hide();
+                }
+                // Limpiar el formulario
+                const formPago = document.getElementById('formPago');
+                if (formPago) {
+                    formPago.reset();
+                    formPago.classList.remove('was-validated');
+                }
+                const mensajeDiv = document.getElementById('pagoMensaje');
+                if (mensajeDiv) {
+                    mensajeDiv.classList.add('d-none');
+                    mensajeDiv.textContent = '';
+                }
+            });
+        }
+        
+        // Botón confirmar pago
+        const btnConfirmarPago = document.getElementById('btnConfirmarPago');
+        if (btnConfirmarPago) {
+            btnConfirmarPago.addEventListener('click', function() {
+                const formPago = document.getElementById('formPago');
+                const mensajeDiv = document.getElementById('pagoMensaje');
+                
+                // Validar formulario
+                if (!formPago.checkValidity()) {
+                    formPago.classList.add('was-validated');
+                    return;
+                }
+                
+                // Obtener datos del formulario
+                const formData = new FormData(formPago);
+                const data = {
+                    reservaID: formData.get('reservaID'),
+                    monto: formData.get('monto'),
+                    medioPago: formData.get('medioPago'),
+                    referencia: formData.get('referencia') || '',
+                    observacion: formData.get('observacion') || ''
+                };
+                
+                // Deshabilitar botones durante el procesamiento
+                const btnConfirmar = document.getElementById('btnConfirmarPago');
+                const btnCancelar = document.getElementById('btnCancelarPago');
+                btnConfirmar.disabled = true;
+                btnCancelar.disabled = true;
+                btnConfirmar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando...';
+                
+                // Enviar petición AJAX
+                fetch('/api/procesar-pago', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams(data)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.exito) {
+                        mensajeDiv.className = 'alert alert-success';
+                        mensajeDiv.textContent = result.mensaje || 'Pago registrado exitosamente.';
+                        mensajeDiv.classList.remove('d-none');
+                        
+                        // Cerrar el modal después de 2 segundos y recargar la página
+                        setTimeout(() => {
+                            const modal = bootstrap.Modal.getInstance(document.getElementById('modalPasarelaPago'));
+                            if (modal) {
+                                modal.hide();
+                            }
+                            // Recargar la página para actualizar el estado
+                            window.location.reload();
+                        }, 2000);
+                    } else {
+                        mensajeDiv.className = 'alert alert-danger';
+                        mensajeDiv.textContent = result.mensaje || 'Error al procesar el pago.';
+                        mensajeDiv.classList.remove('d-none');
+                        
+                        // Rehabilitar botones
+                        btnConfirmar.disabled = false;
+                        btnCancelar.disabled = false;
+                        btnConfirmar.innerHTML = '<i class="fas fa-check me-1"></i>Pagar';
+                    }
+                })
+                .catch(error => {
+                    mensajeDiv.className = 'alert alert-danger';
+                    mensajeDiv.textContent = 'Error al procesar el pago. Por favor, intente nuevamente.';
+                    mensajeDiv.classList.remove('d-none');
+                    
+                    // Rehabilitar botones
+                    btnConfirmar.disabled = false;
+                    btnCancelar.disabled = false;
+                    btnConfirmar.innerHTML = '<i class="fas fa-check me-1"></i>Pagar';
+                });
+            });
+        }
+    });
+    
+    // ========= CALIFICAR EVENTO =========
+    let reservaIDCalificacion = null;
+    
+    function abrirModalCalificacion(reservaID) {
+        reservaIDCalificacion = reservaID;
+        document.getElementById('calificarReservaID').textContent = reservaID;
+        document.getElementById('calificacionEstrellas').value = '0';
+        document.getElementById('calificacionComentario').value = '';
+        
+        // Resetear estrellas
+        const estrellas = document.querySelectorAll('.estrella-calificacion');
+        estrellas.forEach(estrella => {
+            estrella.style.color = '#ddd';
+        });
+        
+        const modal = new bootstrap.Modal(document.getElementById('modalCalificarEvento'));
+        modal.show();
+    }
+    
+    // Manejar clic en estrellas
+    document.addEventListener('DOMContentLoaded', function() {
+        const estrellas = document.querySelectorAll('.estrella-calificacion');
+        const inputEstrellas = document.getElementById('calificacionEstrellas');
+        
+        if (estrellas.length > 0 && inputEstrellas) {
+            estrellas.forEach(estrella => {
+                estrella.addEventListener('click', function() {
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    inputEstrellas.value = rating;
+                    
+                    // Actualizar visualización de estrellas
+                    estrellas.forEach((s, index) => {
+                        if (index < rating) {
+                            s.style.color = '#ffc107';
+                        } else {
+                            s.style.color = '#ddd';
+                        }
+                    });
+                });
+                
+                estrella.addEventListener('mouseenter', function() {
+                    const rating = parseInt(this.getAttribute('data-rating'));
+                    estrellas.forEach((s, index) => {
+                        if (index < rating) {
+                            s.style.color = '#ffc107';
+                        } else {
+                            s.style.color = '#ddd';
+                        }
+                    });
+                });
+            });
+            
+            // Resetear estrellas al salir del contenedor
+            const estrellasContainer = document.getElementById('estrellasContainer');
+            if (estrellasContainer) {
+                estrellasContainer.addEventListener('mouseleave', function() {
+                    const rating = parseInt(inputEstrellas.value) || 0;
+                    estrellas.forEach((s, index) => {
+                        if (index < rating) {
+                            s.style.color = '#ffc107';
+                        } else {
+                            s.style.color = '#ddd';
+                        }
+                    });
+                });
+            }
+            
+            // Manejar confirmación de calificación
+            const btnConfirmarCalificacion = document.getElementById('btnConfirmarCalificacion');
+            if (btnConfirmarCalificacion) {
+                btnConfirmarCalificacion.addEventListener('click', function() {
+                    const estrellas = parseInt(document.getElementById('calificacionEstrellas').value);
+                    const comentario = document.getElementById('calificacionComentario').value;
+                    
+                    if (estrellas === 0) {
+                        mostrarMensajeError('Por favor, selecciona una calificación de estrellas.');
+                        return;
+                    }
+                    
+                    if (!reservaIDCalificacion) {
+                        mostrarMensajeError('Error: No se pudo obtener el ID de la reserva.');
+                        return;
+                    }
+                    
+                    // Deshabilitar botón y mostrar loading
+                    const btnConfirmar = this;
+                    const originalHTML = btnConfirmar.innerHTML;
+                    btnConfirmar.disabled = true;
+                    btnConfirmar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+                    
+                    // Crear FormData para enviar los datos
+                    const formData = new FormData();
+                    formData.append('estrellas', estrellas);
+                    if (comentario && comentario.trim()) {
+                        formData.append('comentario', comentario.trim());
+                    }
+                    
+                    fetch(`/api/reserva/${reservaIDCalificacion}/calificar`, {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.exito) {
+                            // Cerrar el modal
+                            const modal = bootstrap.Modal.getInstance(document.getElementById('modalCalificarEvento'));
+                            if (modal) {
+                                modal.hide();
+                            }
+                            
+                            // Mostrar mensaje de éxito
+                            mostrarMensajeExito(data.mensaje || 'Calificación guardada exitosamente.');
+                            
+                            // Recargar la página después de 1.5 segundos
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1500);
+                        } else {
+                            // Mostrar mensaje de error
+                            mostrarMensajeError(data.mensaje || 'No se pudo guardar la calificación.');
+                            btnConfirmar.disabled = false;
+                            btnConfirmar.innerHTML = originalHTML;
+                        }
+                    })
+                    .catch(error => {
+                        mostrarMensajeError('Error al guardar la calificación. Por favor, intente nuevamente.');
+                        btnConfirmar.disabled = false;
+                        btnConfirmar.innerHTML = originalHTML;
+                    });
+                });
+            }
+        }
+    });
+</script>
+</body>
+</html>

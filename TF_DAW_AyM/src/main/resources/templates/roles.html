@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roles - AyM Designers</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .hero-actions .btn {
+            padding: 12px 28px;
+            border-radius: 18px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: none;
+        }
+
+        .hero-actions .btn.btn-warning {
+            background-color: #fbbc05;
+            color: #212529;
+        }
+
+        .hero-actions .btn.btn-warning:hover {
+            background-color: #ffc93c;
+            color: #212529;
+        }
+
+        .hero-actions .btn.btn-outline-secondary {
+            background-color: #555c63;
+            color: #fff;
+        }
+
+        .hero-actions .btn.btn-outline-secondary:hover {
+            background-color: #6c757d;
+            color: #fff;
+        }
+
+        .search-filter-section {
+            background: #fff;
+            padding: 24px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .search-filter-section .input-group-text {
+            background: transparent;
+            border-right: 0;
+            color: #6c757d;
+        }
+
+        .search-filter-section .form-control,
+        .search-filter-section .form-select {
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            box-shadow: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-filter-section .form-control:focus,
+        .search-filter-section .form-select:focus {
+            border-color: #ff69b4;
+            box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.15);
+        }
+ 
+        .decorative-bar {
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, #ff69b4, #ffcc33);
+            border-radius: 20px;
+            margin: 20px 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            border-radius: 4px;
+        }
+        
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .table-responsive {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-3">Gestión de Roles</h1>
+            <p class="lead">Administra los roles del sistema</p>
+        </div>
+    </section>
+
+    <main class="container-fluid py-4">
+        <!-- Mensajes de error y éxito -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <!-- Control Bar -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="hero-actions">
+                    <a href="/roles/registro-rol" class="btn btn-warning btn-lg" title="Agregar nuevo rol">
+                        + Agregar Rol
+                    </a>
+                    <a class="btn btn-outline-secondary btn-lg" href="javascript:history.back()">
+                        ← Regresar
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4" th:if="${roles != null}">
+            <div class="col-12">
+                <div class="search-filter-section">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-lg-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control" placeholder="Buscar roles..." id="searchInput">
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6">
+                            <select id="statusFilter" class="form-select">
+                                <option value="Todos">Filtrar por Estado</option>
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra decorativa -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="decorative-bar"></div>
+            </div>
+        </div>
+
+        <!-- Roles Grid -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-end">ID</th>
+                                        <th class="border-end">Nombre</th>
+                                        <th class="border-end">Descripción</th>
+                                        <th class="border-end text-center">Estado</th>
+                                        <th class="text-center">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:if="${roles.empty}">
+                                        <td colspan="5" class="text-center py-4">
+                                            <div class="text-muted">
+                                                <i class="fas fa-inbox fa-3x mb-3"></i>
+                                                <h5>No hay roles registrados</h5>
+                                                <p>Haz clic en "Agregar Rol" para crear el primer rol.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr th:each="rol, iterStat : ${roles}" th:class="${iterStat.odd} ? 'table-light' : ''" th:id="'rol-row-' + ${rol.rolID}">
+                                        <td class="border-end" th:text="${rol.rolID}"></td>
+                                        <td class="border-end" th:text="${rol.nombre}"></td>
+                                        <td class="border-end" th:text="${rol.descripcion}"></td>
+                                        <td class="border-end text-center">
+                                            <span th:id="'rol-estado-' + ${rol.rolID}" 
+                                                  th:class="${rol.activo.name() == 'ACTIVO'} ? 'badge bg-success status-badge' : 'badge bg-warning status-badge'" 
+                                                  th:text="${rol.activo.name() == 'ACTIVO'} ? 'Activo' : 'Inactivo'"></span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="action-buttons">
+                                                <a th:href="@{/roles/modificar/{id}(id=${rol.rolID})}" 
+                                                   class="btn btn-outline-primary btn-action" 
+                                                   title="Modificar">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <button class="btn btn-outline-success btn-action" th:onclick="'activateRol(' + ${rol.rolID} + ')'" title="Activar">
+                                                    <i class="fas fa-check-circle"></i>
+                                                </button>
+                                                <button class="btn btn-outline-warning btn-action" th:onclick="'bloquearRol(' + ${rol.rolID} + ')'" title="Bloquear">
+                                                    <i class="fas fa-lock"></i>
+                                                </button>
+                                                <a th:href="@{/roles/eliminar/{id}(id=${rol.rolID})}" 
+                                                   class="btn btn-outline-danger btn-action" 
+                                                   title="Eliminar">
+                                                    <i class="fas fa-trash"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Área de mensajes en el pie del formulario -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div id="mensajePie" class="alert alert-info d-none" role="alert" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1050; min-width: 300px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <span id="mensajePieTexto"></span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            const filasRoles = Array.from(document.querySelectorAll('tbody tr'))
+                .filter(row => {
+                    const firstCell = row.querySelector('td');
+                    return firstCell && !firstCell.hasAttribute('colspan');
+                });
+
+            const aplicarFiltros = () => {
+                const termino = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                const estadoSeleccionado = statusFilter ? statusFilter.value : 'Todos';
+
+                filasRoles.forEach(row => {
+                    const celdas = row.querySelectorAll('td');
+                    const nombre = (celdas[1]?.textContent || '').toLowerCase();
+                    const descripcion = (celdas[2]?.textContent || '').toLowerCase();
+                    const estado = (celdas[3]?.textContent || '').trim().toLowerCase();
+
+                    const coincideTexto = !termino || nombre.includes(termino) || descripcion.includes(termino);
+                    const coincideEstado = estadoSeleccionado === 'Todos' || estado === estadoSeleccionado.toLowerCase();
+
+                    row.style.display = (coincideTexto && coincideEstado) ? '' : 'none';
+                });
+            };
+
+            if (searchInput) {
+                searchInput.addEventListener('input', aplicarFiltros);
+            }
+
+            if (statusFilter) {
+                statusFilter.addEventListener('change', aplicarFiltros);
+            }
+
+            window.aplicarFiltrosRoles = aplicarFiltros;
+            aplicarFiltros();
+        });
+
+        // Bloquear rol
+        function bloquearRol(id) {
+            fetch('/roles/bloquear/' + id, {
+                method: 'POST'
+            })
+            .then(response => {
+                return response.text().then(data => {
+                    if (response.ok) {
+                        mostrarMensajePie(data, 'success');
+                        actualizarTablaRol(id, false);
+                    } else {
+                        mostrarMensajePie(data, 'warning');
+                    }
+                });
+            })
+            .catch(error => {
+                mostrarMensajePie('Error al bloquear el rol', 'danger');
+            });
+        }
+
+        // Actualizar grilla de rol sin recargar
+        function actualizarTablaRol(id, activo) {
+            // Actualizar el estado en el badge
+            const estadoBadge = document.getElementById('rol-estado-' + id);
+            if (estadoBadge) {
+                if (activo) {
+                    estadoBadge.className = 'badge bg-success status-badge';
+                    estadoBadge.textContent = 'Activo';
+                } else {
+                    estadoBadge.className = 'badge bg-warning status-badge';
+                    estadoBadge.textContent = 'Inactivo';
+                }
+            }
+
+            if (window.aplicarFiltrosRoles) {
+                window.aplicarFiltrosRoles();
+            }
+        }
+
+        // Mostrar mensaje en el pie
+        function mostrarMensajePie(mensaje, tipo) {
+            const mensajePie = document.getElementById('mensajePie');
+            const mensajePieTexto = document.getElementById('mensajePieTexto');
+            
+            if (!mensajePie || !mensajePieTexto) return;
+            
+            mensajePie.className = 'alert alert-' + tipo + ' d-block';
+            mensajePieTexto.textContent = mensaje;
+            
+            mensajePie.style.display = 'block';
+            
+            setTimeout(() => {
+                mensajePie.classList.remove('d-block');
+                mensajePie.classList.add('d-none');
+                mensajePie.style.display = 'none';
+            }, 4000);
+        }
+
+        // Activar rol
+        function activateRol(id) {
+            fetch('/roles/activar/' + id, {
+                method: 'POST'
+            })
+            .then(response => {
+                return response.text().then(data => {
+                    if (response.ok) {
+                        mostrarMensajePie(data, 'success');
+                        actualizarTablaRol(id, true);
+                    } else {
+                        mostrarMensajePie(data, 'warning');
+                    }
+                });
+            })
+            .catch(error => {
+                mostrarMensajePie('Error al activar el rol', 'danger');
+            });
+        }
+
+        // Ocultar mensajes flash automáticamente después de 1 segundo
+        document.addEventListener('DOMContentLoaded', function() {
+            const alertMessages = document.querySelectorAll('.alert.alert-success, .alert.alert-danger');
+            alertMessages.forEach(function(alert) {
+                setTimeout(function() {
+                    alert.style.transition = 'opacity 0.5s ease-out';
+                    alert.style.opacity = '0';
+                    setTimeout(function() {
+                        alert.remove();
+                    }, 500);
+                }, 1000);
+            });
+        });
+
+    </script>
+</body>
+</html>
+

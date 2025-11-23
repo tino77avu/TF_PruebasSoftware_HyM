@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servicios - AyM Designers</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Estilos globales - DESPUÉS de Bootstrap para sobrescribir -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+    </style>
+    
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+        
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 40px 30px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 30px;
+            height: 100%;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2em;
+            color: white;
+        }
+        
+        .service-title {
+            color: #e43c96;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .service-price {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            display: inline-block;
+            margin: 15px 0;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            color: #666;
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            color: #ff69b4;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .process-step {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 0 auto 15px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">Nuestros Servicios</h1>
+        <p class="lead">Ofrecemos servicios completos de decoración y organización de eventos</p>
+    </div>
+</section>
+
+<!-- Servicios -->
+<main class="container py-4">
+    <div class="row">
+        <!-- Servicio 1 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="service-card">
+                <div class="service-icon">💒</div>
+                <h3 class="service-title">Decoración de Bodas</h3>
+                <div class="service-price">Desde S/ 500</div>
+                <p class="text-muted mb-3">Hacemos realidad tu boda soñada con decoración elegante y romántica.</p>
+                <ul class="feature-list">
+                    <li>Centros de mesa florales</li>
+                    <li>Arcos de ceremonia</li>
+                    <li>Decoración de recepción</li>
+                    <li>Iluminación especial</li>
+                    <li>Coordinación completa</li>
+                </ul>
+                <button class="btn btn-outline-primary">Solicitar Cotización</button>
+            </div>
+        </div>
+
+        <!-- Servicio 2 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="service-card">
+                <div class="service-icon">🎂</div>
+                <h3 class="service-title">Fiestas de Cumpleaños</h3>
+                <div class="service-price">Desde S/ 200</div>
+                <p class="text-muted mb-3">Celebra tu cumpleaños con decoración temática y colorida.</p>
+                <ul class="feature-list">
+                    <li>Decoración temática</li>
+                    <li>Globos decorativos</li>
+                    <li>Backdrop personalizado</li>
+                    <li>Mesa de dulces</li>
+                    <li>Fotografía de recuerdo</li>
+                </ul>
+                <button class="btn btn-outline-primary">Solicitar Cotización</button>
+            </div>
+        </div>
+
+        <!-- Servicio 3 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="service-card">
+                <div class="service-icon">🏢</div>
+                <h3 class="service-title">Eventos Corporativos</h3>
+                <div class="service-price">Desde S/ 800</div>
+                <p class="text-muted mb-3">Eventos empresariales profesionales y elegantes.</p>
+                <ul class="feature-list">
+                    <li>Decoración corporativa</li>
+                    <li>Sistemas de iluminación</li>
+                    <li>Equipos de sonido</li>
+                    <li>Coordinación de proveedores</li>
+                    <li>Servicio técnico</li>
+                </ul>
+                <button class="btn btn-outline-primary">Solicitar Cotización</button>
+            </div>
+        </div>
+
+        <!-- Servicio 4 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="service-card">
+                <div class="service-icon">🎓</div>
+                <h3 class="service-title">Graduaciones</h3>
+                <div class="service-price">Desde S/ 300</div>
+                <p class="text-muted mb-3">Celebra tu graduación con estilo y elegancia.</p>
+                <ul class="feature-list">
+                    <li>Decoración académica</li>
+                    <li>Backdrop personalizado</li>
+                    <li>Centros de mesa</li>
+                    <li>Iluminación especial</li>
+                    <li>Servicio de fotografía</li>
+                </ul>
+                <button class="btn btn-outline-primary">Solicitar Cotización</button>
+            </div>
+        </div>
+
+        <!-- Servicio 5 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="service-card">
+                <div class="service-icon">👶</div>
+                <h3 class="service-title">Baby Shower</h3>
+                <div class="service-price">Desde S/ 250</div>
+                <p class="text-muted mb-3">Celebra la llegada del bebé con decoración tierna y dulce.</p>
+                <ul class="feature-list">
+                    <li>Decoración temática</li>
+                    <li>Centros de mesa</li>
+                    <li>Globos decorativos</li>
+                    <li>Mesa de regalos</li>
+                    <li>Actividades divertidas</li>
+                </ul>
+                <button class="btn btn-outline-primary">Solicitar Cotización</button>
+            </div>
+        </div>
+
+        <!-- Servicio 6 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="service-card">
+                <div class="service-icon">🎉</div>
+                <h3 class="service-title">Eventos Especiales</h3>
+                <div class="service-price">Personalizado</div>
+                <p class="text-muted mb-3">Cualquier evento especial que tengas en mente.</p>
+                <ul class="feature-list">
+                    <li>Consultoría personalizada</li>
+                    <li>Diseño único</li>
+                    <li>Coordinación completa</li>
+                    <li>Servicio premium</li>
+                    <li>Seguimiento post-evento</li>
+                </ul>
+                <button class="btn btn-outline-primary">Solicitar Cotización</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proceso de Trabajo -->
+    <section class="mt-5 py-5">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Nuestro Proceso de Trabajo</h2>
+            <p class="lead text-muted">Así trabajamos para hacer de tu evento algo inolvidable</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <h5 class="fw-bold mb-3">Consulta Inicial</h5>
+                    <p class="text-muted">Escuchamos tus ideas y necesidades para entender tu visión del evento.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <h5 class="fw-bold mb-3">Propuesta de Diseño</h5>
+                    <p class="text-muted">Creamos una propuesta personalizada con bocetos y cotización detallada.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <h5 class="fw-bold mb-3">Coordinación</h5>
+                    <p class="text-muted">Planificamos cada detalle y coordinamos con todos los proveedores.</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <h5 class="fw-bold mb-3">Ejecución</h5>
+                    <p class="text-muted">Hacemos realidad tu evento con profesionalismo y atención al detalle.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="text-center mt-5 py-5">
+        <div class="card border-0" style="background: linear-gradient(135deg, #ff69b4, #ffcc33); color: white;">
+            <div class="card-body py-5">
+                <h3 class="fw-bold mb-3">¿Listo para tu próximo evento?</h3>
+                <p class="lead mb-4">Contáctanos ahora y hagamos realidad tu evento soñado</p>
+                <a href="/contacto" class="btn btn-light btn-lg px-5">Contactar Ahora</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mantenimiento de Stock - AyM Designers</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome para iconos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Estilos globales -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+        
+        .form-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-section {
+            background: linear-gradient(135deg, #ff69b4 0%, #ffcc33 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            color: white;
+        }
+        
+        .product-image-container {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .product-image-container img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+        
+        .product-image-placeholder {
+            color: #6c757d;
+            font-size: 4rem;
+        }
+        
+        .btn-procesar {
+            background: linear-gradient(90deg, #ffcc33, #ffd700);
+            border: none;
+            color: #333;
+            font-weight: bold;
+            padding: 12px 30px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-procesar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #ff69b4;
+            box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Contenido -->
+<main class="container py-4">
+    <!-- Título con gradiente -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center py-4" style="background: linear-gradient(90deg, #ff69b4, #ffcc33); border-radius: 15px;">
+                <h1 class="display-4 fw-bold text-white mb-2">Mantenimiento de Stock</h1>
+                <p class="text-white mb-0">Gestiona el inventario de productos</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+                <a href="/productos-lista" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> ← Regresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes de error y éxito -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${msg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="row">
+        <!-- Sección de información -->
+        <div class="col-lg-3 mb-4">
+            <div class="info-section h-100">
+                <h4 class="fw-bold mb-2">
+                    <i class="fas fa-boxes me-2"></i>
+                    Gestión de Stock
+                </h4>
+                <p class="mb-3 small">Registra movimientos de inventario para mantener actualizado el stock de productos.</p>
+                
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">TIPOS DE MOVIMIENTO</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-1"><i class="fas fa-arrow-down me-1"></i> ENTRADA</li>
+                        <li class="mb-1"><i class="fas fa-arrow-up me-1"></i> SALIDA</li>
+                        <li class="mb-1"><i class="fas fa-bookmark me-1"></i> RESERVA</li>
+                        <li class="mb-1"><i class="fas fa-undo me-1"></i> DEVOLUCIÓN</li>
+                        <li class="mb-1"><i class="fas fa-plus me-1"></i> AJUSTE_POS</li>
+                        <li class="mb-1"><i class="fas fa-minus me-1"></i> AJUSTE_NEG</li>
+                        <li class="mb-1"><i class="fas fa-lock me-1"></i> BLOQUEO</li>
+                        <li class="mb-1"><i class="fas fa-unlock me-1"></i> DESBLOQUEO</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h6 class="fw-bold mb-2">INFORMACIÓN</h6>
+                    <p class="mb-0 small">Los movimientos se registran automáticamente y actualizan el stock del producto.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="col-lg-9">
+            <div class="form-section">
+                <form th:action="@{/stock/procesar}" method="post" class="needs-validation" novalidate id="formStock">
+                    <div class="row">
+                        <!-- Selección de Producto -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="productoID" class="form-label fw-bold">Producto *</label>
+                                <select class="form-select" id="productoID" name="productoID" required>
+                                    <option value="">Seleccione un producto</option>
+                                    <option th:each="producto : ${productos}" 
+                                            th:value="${producto.productoID}" 
+                                            th:text="${producto.nombre}">
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Por favor seleccione un producto.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Cantidad -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="cantidad" class="form-label fw-bold">Cantidad *</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="cantidad" 
+                                       name="cantidad" 
+                                       min="1" 
+                                       required>
+                                <div class="invalid-feedback">
+                                    Por favor ingrese una cantidad válida mayor a cero.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tipo de Movimiento -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="tipo" class="form-label fw-bold">Tipo de Movimiento *</label>
+                                <select class="form-select" id="tipo" name="tipo" required>
+                                    <option value="">Seleccione el tipo</option>
+                                    <option value="ENTRADA">ENTRADA</option>
+                                    <option value="SALIDA">SALIDA</option>
+                                    <option value="RESERVA">RESERVA</option>
+                                    <option value="DEVOLUCION">DEVOLUCIÓN</option>
+                                    <option value="AJUSTE_POS">AJUSTE_POS</option>
+                                    <option value="AJUSTE_NEG">AJUSTE_NEG</option>
+                                    <option value="BLOQUEO">BLOQUEO</option>
+                                    <option value="DESBLOQUEO">DESBLOQUEO</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Por favor seleccione un tipo de movimiento.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Observaciones -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="observaciones" class="form-label fw-bold">Observaciones</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="observaciones" 
+                                       name="observaciones" 
+                                       placeholder="Opcional">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Información del producto seleccionado -->
+                    <div class="row mt-3" id="productoInfo" style="display: none;">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Información del Producto</h5>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="product-image-container" id="productoImagenContainer">
+                                                <i class="fas fa-image product-image-placeholder"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-8">
+                                            <p><strong>Nombre:</strong> <span id="productoNombre">-</span></p>
+                                            <p><strong>Stock Actual:</strong> <span id="productoStock">-</span></p>
+                                            <p><strong>Precio:</strong> S/. <span id="productoPrecio">-</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones -->
+                    <div class="d-flex gap-3 justify-content-center mt-4">
+                        <button type="submit" class="btn btn-procesar">
+                            <i class="fas fa-check me-2"></i>Procesar
+                        </button>
+                        <a href="/productos-lista" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Validación del formulario
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// Cargar información del producto cuando se selecciona
+document.getElementById('productoID').addEventListener('change', function() {
+    const productoID = this.value;
+    const productoInfo = document.getElementById('productoInfo');
+    const productoImagenContainer = document.getElementById('productoImagenContainer');
+    const productoNombre = document.getElementById('productoNombre');
+    const productoStock = document.getElementById('productoStock');
+    const productoPrecio = document.getElementById('productoPrecio');
+    
+    if (productoID) {
+        fetch('/stock/producto/' + productoID)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    productoNombre.textContent = data.nombre;
+                    productoStock.textContent = data.stockTotal;
+                    productoPrecio.textContent = data.precio ? data.precio.toFixed(2) : '0.00';
+                    
+                    // Mostrar imagen
+                    if (data.imagenUrl && data.imagenUrl.trim() !== '') {
+                        productoImagenContainer.innerHTML = '<img src="' + data.imagenUrl + '" alt="' + data.nombre + '">';
+                    } else {
+                        productoImagenContainer.innerHTML = '<i class="fas fa-image product-image-placeholder"></i>';
+                    }
+                    
+                    productoInfo.style.display = 'block';
+                } else {
+                    alert('Error al cargar la información del producto: ' + (data.error || 'Error desconocido'));
+                    productoInfo.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                alert('Error al cargar la información del producto');
+                productoInfo.style.display = 'none';
+            });
+    } else {
+        productoInfo.style.display = 'none';
+    }
+});
+
+// Ocultar mensajes automáticamente después de 3 segundos
+document.addEventListener('DOMContentLoaded', function() {
+    const alertMessages = document.querySelectorAll('.alert.alert-success, .alert.alert-danger');
+    alertMessages.forEach(function(alert) {
+        setTimeout(function() {
+            alert.style.transition = 'opacity 0.5s ease-out';
+            alert.style.opacity = '0';
+            setTimeout(function() {
+                alert.remove();
+            }, 500);
+        }, 3000);
+    });
+});
+</script>
+
+</body>
+</html>
+

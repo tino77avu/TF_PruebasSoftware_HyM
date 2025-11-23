@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Usuario - AyM Designers</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Estilos globales -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+    </style>
+    
+    <style>
+        .min-vh-75 {
+            min-height: 75vh;
+        }
+        
+        .register-header {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33);
+            height: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Contenido -->
+<main class="container d-flex justify-content-center align-items-center min-vh-75 py-4">
+    <div class="row justify-content-center w-100">
+        <div class="col-12 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <!-- Tira superior decorativa -->
+                <div class="register-header"></div>
+
+                <div class="card-body p-4 p-md-4">
+                    <h1 class="display-6 fw-bold mb-3 mt-0">Registro Usuario</h1>
+                    
+                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                    <div th:if="${errorGeneral}" class="alert alert-danger" th:text="${errorGeneral}"></div>
+                    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+                    <div class="row g-4">
+                        <!-- Columna izquierda: información -->
+                        <div class="col-lg-5">
+                            <p class="fs-6 mb-3">
+                                ¡Únete a nuestra comunidad! Crea tu cuenta y accede a descuentos exclusivos y servicios personalizados.
+                            </p>
+
+                            <div class="mt-3">
+                                <p class="mb-1 fw-semibold text-uppercase small">Beneficios</p>
+                                <p>• Descuentos exclusivos hasta 20%<br>
+                                • Acceso prioritario a nuevos productos<br>
+                                • Notificaciones de ofertas especiales</p>
+
+                                <p class="mb-1 fw-semibold text-uppercase small">Seguridad</p>
+                                <p>Tus datos están protegidos con encriptación de grado bancario.</p>
+
+                                <p class="mb-1 fw-semibold text-uppercase small">Soporte</p>
+                                <p>Nuestro equipo está disponible para ayudarte las 24 horas.</p>
+                            </div>
+                        </div>
+
+                        <!-- Columna derecha: formulario -->
+                        <div class="col-lg-7">
+                            <form th:action="@{/registro}"
+                                  method="post"
+                                  class="needs-validation"
+                                  novalidate
+                                  th:classappend="${errores != null ? ' was-validated' : ''}">
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <label class="form-label">Nombre *</label>
+                                        <input type="text"
+                                               class="form-control"
+                                               name="nombre"
+                                               required
+                                               th:value="${valores?.get('nombre')}"
+                                               th:classappend="${(errores != null and errores.containsKey('nombre')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('nombre')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('nombre')) ? errores.get('nombre') : 'Por favor ingresa tu nombre completo.'}">
+                                            Por favor ingresa tu nombre completo.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-8 mb-3">
+                                        <label class="form-label">Correo *</label>
+                                        <input type="email"
+                                               class="form-control"
+                                               name="correo"
+                                               required
+                                               th:value="${valores?.get('correo')}"
+                                               th:classappend="${(errores != null and errores.containsKey('correo')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('correo')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('correo')) ? errores.get('correo') : 'Por favor ingresa un correo electrónico válido.'}">
+                                            Por favor ingresa un correo electrónico válido.
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label">Teléfono *</label>
+                                        <input type="tel"
+                                               class="form-control"
+                                               name="telefono"
+                                               inputmode="numeric"
+                                               pattern="^[0-9]{6,15}$"
+                                               minlength="6"
+                                               maxlength="15"
+                                               required
+                                               th:value="${valores?.get('telefono')}"
+                                               th:classappend="${(errores != null and errores.containsKey('telefono')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('telefono')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('telefono')) ? errores.get('telefono') : 'Ingresa un número de teléfono válido (6 a 15 dígitos).' }">
+                                            Ingresa un número de teléfono válido (6 a 15 dígitos).
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Contraseña *</label>
+                                        <input type="password"
+                                               class="form-control"
+                                               name="password"
+                                               id="password"
+                                               th:attr="data-password-value=${valores?.get('password')}"
+                                               minlength="8"
+                                               required
+                                               pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&._-])[A-Za-z\\d@$!%*?&._-]{8,}$"
+                                               th:classappend="${(errores != null and errores.containsKey('password')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('password')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('password')) ? errores.get('password') : 'La contraseña debe tener mínimo 8 caracteres, incluir mayúsculas, minúsculas, números y un símbolo.'}">
+                                            La contraseña debe tener mínimo 8 caracteres, incluir mayúsculas, minúsculas, números y un símbolo.
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Confirmar Contraseña *</label>
+                                        <input type="password"
+                                               class="form-control"
+                                               name="confirmPassword"
+                                               id="confirmPassword"
+                                               th:attr="data-confirm-password-value=${valores?.get('confirmPassword')}"
+                                               required
+                                               th:classappend="${(errores != null and errores.containsKey('confirmPassword')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('confirmPassword')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('confirmPassword')) ? errores.get('confirmPassword') : 'Repite la contraseña ingresada anteriormente.'}">
+                                            Repite la contraseña ingresada anteriormente.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               id="politica"
+                                               name="politica"
+                                               required
+                                               th:checked="${(valores != null and valores.containsKey('politica'))}"
+                                               th:classappend="${(errores != null and errores.containsKey('politica')) ? ' is-invalid' : ''}">
+                                        <label class="form-check-label" for="politica">
+                                            Acepto la política de privacidad y el uso de mis datos.
+                                        </label>
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('politica')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('politica')) ? errores.get('politica') : 'Debes aceptar la política de privacidad para continuar.'}">
+                                            Debes aceptar la política de privacidad para continuar.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex gap-3 justify-content-center">
+                                    <button type="submit" class="btn btn-warning px-4">Registrar</button>
+                                    <button type="button" class="btn btn-outline-secondary px-4" onclick="window.location.href='/login'">Cancelar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <p class="mb-0">¿Ya tienes cuenta? <a href="/login" class="text-decoration-none" style="color: #ff69b4; font-weight: 600;">Inicia sesión</a></p>
+                    </div>
+                </div>
+
+                <!-- Tira inferior decorativa -->
+                <div style="height:10px;background:linear-gradient(90deg,#ffcc33,#ff69b4);
+                      border-bottom-left-radius:15px;border-bottom-right-radius:15px;"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    (function () {
+        'use strict';
+        
+        // Restaurar valores de contraseñas si hay errores
+        document.addEventListener('DOMContentLoaded', function() {
+            var passwordInput = document.getElementById('password');
+            var confirmPasswordInput = document.getElementById('confirmPassword');
+            
+            // Función para restaurar valores de contraseñas
+            function restaurarValoresContrasenas() {
+                if (passwordInput) {
+                    var passwordValue = passwordInput.getAttribute('data-password-value');
+                    if (passwordValue && passwordValue !== '') {
+                        // Intentar restaurar con un pequeño retraso para evitar bloqueos del navegador
+                        setTimeout(function() {
+                            if (passwordInput.value === '') {
+                                passwordInput.value = passwordValue;
+                            }
+                        }, 100);
+                        
+                        // También restaurar cuando el usuario hace focus
+                        passwordInput.addEventListener('focus', function() {
+                            var val = this.getAttribute('data-password-value');
+                            if (val && this.value === '') {
+                                this.value = val;
+                            }
+                        });
+                    }
+                }
+                
+                if (confirmPasswordInput) {
+                    var confirmPasswordValue = confirmPasswordInput.getAttribute('data-confirm-password-value');
+                    if (confirmPasswordValue && confirmPasswordValue !== '') {
+                        // Intentar restaurar con un pequeño retraso para evitar bloqueos del navegador
+                        setTimeout(function() {
+                            if (confirmPasswordInput.value === '') {
+                                confirmPasswordInput.value = confirmPasswordValue;
+                            }
+                        }, 100);
+                        
+                        // También restaurar cuando el usuario hace focus
+                        confirmPasswordInput.addEventListener('focus', function() {
+                            var val = this.getAttribute('data-confirm-password-value');
+                            if (val && this.value === '') {
+                                this.value = val;
+                            }
+                        });
+                    }
+                }
+            }
+            
+            // Restaurar valores
+            restaurarValoresContrasenas();
+        });
+        
+        var confirmInput = document.querySelector('input[name="confirmPassword"]');
+        var passwordInput = document.querySelector('input[name="password"]');
+        var emailInput = document.querySelector('input[name="correo"]');
+        var telefonoInput = document.querySelector('input[name="telefono"]');
+        var validarPassword;
+
+        if (confirmInput && passwordInput) {
+            var passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+
+            validarPassword = function () {
+                if (!passwordRegex.test(passwordInput.value)) {
+                    passwordInput.setCustomValidity('La contraseña debe tener mínimo 8 caracteres, incluir mayúsculas, minúsculas, números y un símbolo.');
+                } else {
+                    passwordInput.setCustomValidity('');
+                }
+
+                if (confirmInput.value && passwordInput.value !== confirmInput.value) {
+                    confirmInput.setCustomValidity('Las contraseñas no coinciden');
+                } else {
+                    confirmInput.setCustomValidity('');
+                }
+            };
+
+            passwordInput.addEventListener('input', validarPassword);
+            confirmInput.addEventListener('input', validarPassword);
+        } else if (confirmInput) {
+            confirmInput.addEventListener('input', function () {
+                if (passwordInput && passwordInput.value !== confirmInput.value) {
+                    confirmInput.setCustomValidity('Las contraseñas no coinciden');
+                } else {
+                    confirmInput.setCustomValidity('');
+                }
+            });
+        }
+
+        if (emailInput) {
+            emailInput.addEventListener('input', function () {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(emailInput.value)) {
+                    emailInput.setCustomValidity('Por favor ingresa un correo electrónico válido');
+                } else {
+                    emailInput.setCustomValidity('');
+                }
+            });
+        }
+
+        if (telefonoInput) {
+            telefonoInput.addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                if (this.value.length === 0) {
+                    this.setCustomValidity('El teléfono es obligatorio.');
+                } else if (this.value.length < 6 || this.value.length > 15) {
+                    this.setCustomValidity('El teléfono debe tener entre 6 y 15 dígitos.');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (typeof validarPassword === 'function') {
+                    validarPassword();
+                }
+                if (passwordInput && confirmInput && passwordInput.value !== confirmInput.value) {
+                    confirmInput.setCustomValidity('Las contraseñas no coinciden');
+                }
+
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+</body>
+</html>

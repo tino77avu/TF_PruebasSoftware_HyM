@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kits - AyM Designers</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Estilos globales - DESPUÉS de Bootstrap para sobrescribir -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+    </style>
+    
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+
+        .hero-section h1 {
+            font-weight: 700;
+        }
+
+        .hero-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .hero-actions .btn {
+            padding: 12px 28px;
+            border-radius: 18px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hero-actions .btn i {
+            font-size: 1.1rem;
+        }
+
+        .hero-actions .btn.btn-warning {
+            background-color: #fbbc05;
+            border: none;
+            color: #212529;
+            box-shadow: none;
+        }
+
+        .hero-actions .btn.btn-warning:hover {
+            background-color: #ffc93c;
+            color: #212529;
+        }
+
+        .hero-actions .btn.btn-outline-secondary {
+            background: #555c63;
+            border: none;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .hero-actions .btn.btn-outline-secondary:hover {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .search-filter-section {
+            background: #fff;
+            padding: 24px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .search-filter-section .input-group-text {
+            background: transparent;
+            border-right: 0;
+            color: #6c757d;
+        }
+
+        .search-filter-section .form-control,
+        .search-filter-section .form-select {
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            box-shadow: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-filter-section .form-control:focus,
+        .search-filter-section .form-select:focus {
+            border-color: #ff69b4;
+            box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.15);
+        }
+ 
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        
+        .product-info {
+            padding: 20px;
+        }
+        
+        .product-title {
+            color: #e43c96;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .product-price {
+            color: #ff6b35;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .category-badge {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .price-original {
+            text-decoration: line-through;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .discount-badge {
+            background-color: rgba(220, 53, 69, 0.9);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .auto-dismiss {
+            transition: opacity 0.3s ease;
+        }
+
+        .auto-dismiss.fade-out {
+            opacity: 0;
+        }
+
+        .delivery-banner {
+            position: relative;
+            overflow: hidden;
+            height: 160px;
+            margin: 0;
+        }
+
+        .delivery-banner__runner {
+            position: absolute;
+            top: 50%;
+            left: -30%;
+            transform: translateY(-50%);
+            animation: delivery-run 12s linear infinite;
+            max-height: 150px;
+            width: auto;
+        }
+
+        @keyframes delivery-run {
+            0% {
+                transform: translate(-100%, -50%);
+            }
+            50% {
+                transform: translate(10%, -50%);
+            }
+            100% {
+                transform: translate(120%, -50%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="display-4 fw-bold mb-3">Gestión de Kits</h1>
+                <p class="lead">Administra los kits registrados y sus detalles</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <div th:if="${msg}" class="alert alert-success alert-dismissible fade show auto-dismiss" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${msg}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show auto-dismiss" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex flex-wrap gap-3 hero-actions">
+                <a class="btn btn-warning btn-lg" th:href="@{/kit/registro}" th:if="${esAdministradorOEditor}">
+                    + Agregar Kit
+                </a>
+                <a class="btn btn-outline-secondary btn-lg" href="javascript:history.back()">
+                    ← Regresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${kits != null and !kits.isEmpty()}" class="search-filter-section">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" id="buscadorKits" class="form-control" placeholder="Buscar kits...">
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <select id="filtroEstado" class="form-select">
+                    <option value="TODOS">Filtrar por Estado</option>
+                    <option value="ACTIVO">Activo</option>
+                    <option value="INACTIVO">Inactivo</option>
+                </select>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <select id="filtroCategoria" class="form-select">
+                    <option value="TODOS">Filtrar por Categoría</option>
+                    <option th:each="categoria : ${categorias}" th:value="${categoria}" th:text="${categoria}">Categoría</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kits -->
+<main class="container py-4">
+    <div class="row g-4" id="kitCards">
+        <div class="col-lg-4 col-md-6 kit-card-item"
+             th:each="kit : ${kits}"
+             th:data-categoria="${kit.categoriaNombre != null ? kit.categoriaNombre : 'Sin categoría'}"
+             th:data-estado="${(estadoKits != null and estadoKits.containsKey(kit.kitProductoID) and estadoKits.get(kit.kitProductoID)) ? 'ACTIVO' : 'INACTIVO'}"
+             th:data-nombre="${kit.nombre != null ? kit.nombre : ''}"
+             th:data-descripcion="${kit.descripcion != null ? kit.descripcion : ''}">
+            <div class="product-card h-100 d-flex flex-column">
+                <img class="product-image"
+                     th:if="${kit.imagen != null && !#strings.isEmpty(kit.imagen)}"
+                     th:src="@{${kit.imagen}}"
+                     th:alt="${kit.nombre}">
+                <img class="product-image"
+                     th:unless="${kit.imagen != null && !#strings.isEmpty(kit.imagen)}"
+                     th:src="@{/img/F1.png}"
+                     th:alt="${kit.nombre}">
+                <div class="product-info d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="category-badge"
+                              th:text="${kit.categoriaNombre != null ? kit.categoriaNombre : 'Sin categoría'}">Categoría</span>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge"
+                                  th:classappend="${(estadoKits != null and estadoKits.containsKey(kit.kitProductoID) and estadoKits.get(kit.kitProductoID)) ? 'bg-success' : 'bg-danger'}"
+                                  style="font-size: 0.75rem; padding: 4px 10px;">
+                                <i class="fas"
+                                   th:classappend="${(estadoKits != null and estadoKits.containsKey(kit.kitProductoID) and estadoKits.get(kit.kitProductoID)) ? 'fa-check-circle' : 'fa-lock'}"></i>
+                                <span th:text="${(estadoKits != null and estadoKits.containsKey(kit.kitProductoID) and estadoKits.get(kit.kitProductoID)) ? 'Activo' : 'Bloqueado'}">Estado</span>
+                            </span>
+                            <span class="discount-badge"
+                                  th:if="${kit.descuentoPct != null and kit.descuentoPct.compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+                                  th:text="${#numbers.formatDecimal(kit.descuentoPct, 1, 'COMMA', 0, 'POINT')} + '% DTO'">15% DTO</span>
+                        </div>
+                    </div>
+                    <h4 class="product-title" th:text="${kit.nombre}">Nombre del kit</h4>
+                    <p class="text-muted flex-grow-1" th:text="${kit.descripcion != null ? kit.descripcion : 'Kit especial para eventos únicos.'}">
+                        Descripción del kit.
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div>
+                            <div class="product-price">S/
+                                <span th:text="${#numbers.formatDecimal(kit.totalFinal != null ? kit.totalFinal : 0, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                            </div>
+                            <small class="price-original d-block"
+                                   th:if="${kit.descuentoPct != null and kit.descuentoPct.compareTo(T(java.math.BigDecimal).ZERO) > 0}"
+                                   th:text="${'Antes: S/ ' + #numbers.formatDecimal(kit.totalDetalle != null ? kit.totalDetalle : T(java.math.BigDecimal).ZERO, 1, 'COMMA', 2, 'POINT')}">
+                                Antes: S/ 0.00
+                            </small>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <button class="btn btn-outline-primary btn-sm btn-ver-detalle"
+                                    type="button"
+                                    th:data-kit-id="${kit.kitProductoID}">
+                                Ver Detalles
+                            </button>
+                            <button class="btn btn-warning btn-sm btn-agregar-kit-carrito"
+                                    type="button"
+                                    th:data-kit-id="${kit.kitProductoID}"
+                                    th:data-kit-nombre="${kit.nombre}">
+                                Agregar a Carrito
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12" th:if="${kits == null or kits.isEmpty()}">
+            <div class="alert alert-warning text-center py-4 mb-0">
+                <i class="fas fa-box-open fa-2x mb-2"></i>
+                <div>No hay kits registrados en este momento.</div>
+            </div>
+        </div>
+
+        <div class="col-12 d-none" id="kitsSinResultados" th:if="${kits != null and !kits.isEmpty()}">
+            <div class="alert alert-info text-center py-4 mb-0">
+                <i class="fas fa-search fa-2x mb-2"></i>
+                <div>No se encontraron kits con los filtros seleccionados.</div>
+            </div>
+        </div>
+    </div>
+
+    <section class="text-center mt-5 py-5">
+        <div class="card border-0" style="background: linear-gradient(135deg, #ff69b4, #ffcc33); color: white;">
+            <div class="card-body py-5">
+                <h3 class="fw-bold mb-3">¿Quieres un kit personalizado?</h3>
+                <p class="lead mb-4">Escríbenos y armamos el kit perfecto según el estilo de tu evento.</p>
+                <a href="/contacto" class="btn btn-light btn-lg px-5">Contactar Ahora</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Modal Carrito -->
+<div class="modal fade" id="modalCarrito" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33);">
+                <h5 class="modal-title">
+                    <i class="fas fa-shopping-cart me-2"></i>Carrito de Compras
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="carritoContenido">
+                    <!-- Contenido dinámico -->
+                </div>
+                <div id="carritoMensaje" class="alert alert-info d-none mt-3 mb-0" role="alert"></div>
+            </div>
+            <div class="modal-footer" style="background: #f8f9fa;">
+                <button type="button" class="btn btn-danger" id="btnVaciarCarrito">
+                    <i class="fas fa-trash me-2"></i>Vaciar Carrito
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cerrar
+                </button>
+                <button type="button" class="btn btn-success" id="btnGenerarEvento">
+                    <i class="fas fa-calendar-plus me-2"></i>Generar Evento
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detalle Kit -->
+<div class="modal fade" id="modalDetalleKit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ff69b4, #ffcc33); color: white;">
+                <h5 class="modal-title" id="detalleKitTitulo">Detalle del Kit</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="detalleKitAlerta" class="alert alert-danger d-none"></div>
+                <div id="detalleKitCarga" class="d-flex justify-content-center py-4">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+                <div id="detalleKitContenido" class="d-none">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-5">
+                            <img id="detalleKitImagen" src="/img/F1.png" alt="Imagen del kit" class="img-fluid rounded-4 w-100 object-fit-cover" style="height:220px;">
+                        </div>
+                        <div class="col-md-7 d-flex flex-column gap-2">
+                            <span class="badge align-self-start" id="detalleKitCategoria" style="background: linear-gradient(90deg, #ff69b4, #ffcc33); color: #fff; font-size:0.85rem; padding:6px 14px; border-radius:999px;">Categoría</span>
+                            <h4 class="fw-bold text-primary" id="detalleKitNombre">Nombre del kit</h4>
+                            <p class="mb-2" id="detalleKitDescripcion">Descripción del kit.</p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div>
+                                    <small class="text-muted d-block">Código</small>
+                                    <strong id="detalleKitCodigo">KIT000001</strong>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Estado</small>
+                                    <strong id="detalleKitEstado" class="text-success">Activo</strong>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-4 mt-2">
+                                <div>
+                                    <small class="text-muted d-block">Precio sin descuento</small>
+                                    <span id="detalleKitPrecioTotal" class="fw-semibold">S/ 0.00</span>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Descuento</small>
+                                    <span id="detalleKitDescuento" class="fw-semibold">0%</span>
+                                </div>
+                                <div>
+                                    <small class="text-muted d-block">Precio final</small>
+                                    <span id="detalleKitPrecioFinal" class="fw-bold text-warning">S/ 0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive border rounded-4">
+                        <table class="table align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-end">Precio Unit.</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                            </thead>
+                            <tbody id="detalleKitTabla">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Sin productos</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success btn-activar-kit d-none" id="btnActivarKit" th:if="${esAdministradorOEditor}">
+                    <i class="fas fa-unlock me-1"></i>Activar
+                </button>
+                <button type="button" class="btn btn-danger btn-bloquear-kit d-none" id="btnBloquearKit" th:if="${esAdministradorOEditor}">
+                    <i class="fas fa-lock me-1"></i>Bloquear
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const alerts = document.querySelectorAll('.auto-dismiss');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                alert.classList.add('fade-out');
+                setTimeout(() => {
+                    alert.remove();
+                }, 400);
+            }, 1500);
+        });
+    });
+ 
+    (function() {
+        const tarjetas = Array.from(document.querySelectorAll('#kitCards .kit-card-item'));
+        const buscador = document.getElementById('buscadorKits');
+        const filtroEstado = document.getElementById('filtroEstado');
+        const filtroCategoria = document.getElementById('filtroCategoria');
+        const mensajeSinResultados = document.getElementById('kitsSinResultados');
+
+        if (!tarjetas.length) {
+            return;
+        }
+
+        const normalizar = (texto) => (texto || '').toString().toLowerCase();
+
+        const aplicarFiltros = () => {
+            const termino = normalizar(buscador ? buscador.value : '');
+            const estadoSeleccionado = (filtroEstado ? filtroEstado.value : 'TODOS') || 'TODOS';
+            const categoriaSeleccionada = (filtroCategoria ? filtroCategoria.value : 'TODOS') || 'TODOS';
+
+            let visibles = 0;
+
+            tarjetas.forEach(carta => {
+                const nombre = normalizar(carta.dataset.nombre);
+                const descripcion = normalizar(carta.dataset.descripcion);
+                const estado = (carta.dataset.estado || '').toUpperCase();
+                const categoria = normalizar(carta.dataset.categoria);
+
+                let mostrar = true;
+
+                if (termino && !(nombre.includes(termino) || descripcion.includes(termino))) {
+                    mostrar = false;
+                }
+
+                if (mostrar && estadoSeleccionado !== 'TODOS' && estado !== estadoSeleccionado) {
+                    mostrar = false;
+                }
+
+                if (mostrar && categoriaSeleccionada !== 'TODOS' && categoria !== normalizar(categoriaSeleccionada)) {
+                    mostrar = false;
+                }
+
+                carta.style.display = mostrar ? '' : 'none';
+                if (mostrar) {
+                    visibles++;
+                }
+            });
+
+            if (mensajeSinResultados) {
+                mensajeSinResultados.classList.toggle('d-none', visibles > 0);
+            }
+        };
+
+        if (buscador) {
+            buscador.addEventListener('input', aplicarFiltros);
+        }
+        if (filtroEstado) {
+            filtroEstado.addEventListener('change', aplicarFiltros);
+        }
+        if (filtroCategoria) {
+            filtroCategoria.addEventListener('change', aplicarFiltros);
+        }
+
+        aplicarFiltros();
+    })();
+ 
+    let carritoMensajeTimeout = null;
+    let carritoMensajeFadeTimeout = null;
+
+    const ocultarMensajeCarritoModal = () => {
+        const mensajeEl = document.getElementById('carritoMensaje');
+        if (!mensajeEl) {
+            return;
+        }
+        if (carritoMensajeTimeout) {
+            clearTimeout(carritoMensajeTimeout);
+            carritoMensajeTimeout = null;
+        }
+        if (carritoMensajeFadeTimeout) {
+            clearTimeout(carritoMensajeFadeTimeout);
+            carritoMensajeFadeTimeout = null;
+        }
+        mensajeEl.classList.add('d-none');
+        mensajeEl.style.opacity = '';
+        mensajeEl.style.transition = '';
+        mensajeEl.textContent = '';
+    };
+
+    const mostrarMensajeCarritoModal = (texto, tipo = 'info') => {
+        const mensajeEl = document.getElementById('carritoMensaje');
+        if (!mensajeEl) {
+            return;
+        }
+
+        ocultarMensajeCarritoModal();
+
+        mensajeEl.className = `alert alert-${tipo} mt-3 mb-0`;
+        mensajeEl.textContent = texto;
+        mensajeEl.classList.remove('d-none');
+        mensajeEl.style.opacity = '1';
+
+        carritoMensajeTimeout = window.setTimeout(() => {
+            mensajeEl.style.transition = 'opacity 0.4s ease';
+            mensajeEl.style.opacity = '0';
+            carritoMensajeFadeTimeout = window.setTimeout(() => {
+                mensajeEl.classList.add('d-none');
+                mensajeEl.style.opacity = '';
+                mensajeEl.style.transition = '';
+                mensajeEl.textContent = '';
+                carritoMensajeFadeTimeout = null;
+            }, 400);
+            carritoMensajeTimeout = null;
+        }, 2000);
+    };
+
+    const redondearMoneda = (valor) => {
+        const numero = Number(valor || 0);
+        return Math.round((numero + Number.EPSILON) * 100) / 100;
+    };
+
+    const calcularSubtotal = (precioUnitario, cantidad) => {
+        const precio = Number(precioUnitario || 0);
+        const qty = Number(cantidad || 0);
+        return redondearMoneda(precio * qty);
+    };
+
+    (function() {
+        const modalEl = document.getElementById('modalDetalleKit');
+        if (!modalEl) {
+            return;
+        }
+        const modal = new bootstrap.Modal(modalEl);
+        const alerta = document.getElementById('detalleKitAlerta');
+        const contenido = document.getElementById('detalleKitContenido');
+        const carga = document.getElementById('detalleKitCarga');
+
+        const titulo = document.getElementById('detalleKitTitulo');
+        const imagen = document.getElementById('detalleKitImagen');
+        const categoria = document.getElementById('detalleKitCategoria');
+        const nombre = document.getElementById('detalleKitNombre');
+        const descripcion = document.getElementById('detalleKitDescripcion');
+        const codigo = document.getElementById('detalleKitCodigo');
+        const estado = document.getElementById('detalleKitEstado');
+        const precioTotal = document.getElementById('detalleKitPrecioTotal');
+        const descuento = document.getElementById('detalleKitDescuento');
+        const precioFinal = document.getElementById('detalleKitPrecioFinal');
+        const tabla = document.getElementById('detalleKitTabla');
+        const btnActivar = document.getElementById('btnActivarKit');
+        const btnBloquear = document.getElementById('btnBloquearKit');
+        
+        let kitIdActual = null;
+        let estadoActualKit = null;
+
+        const formatCurrency = (valor) => {
+            const numero = Number(valor || 0);
+            return 'S/ ' + numero.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        const formatPercent = (valor) => {
+            const numero = Number(valor || 0);
+            return numero.toLocaleString('es-PE', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + '%';
+        };
+
+        document.querySelectorAll('.btn-ver-detalle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const kitId = btn.dataset.kitId;
+                if (!kitId) {
+                    return;
+                }
+
+                kitIdActual = kitId;
+                alerta.classList.add('d-none');
+                alerta.textContent = '';
+                contenido.classList.add('d-none');
+                carga.classList.remove('d-none');
+                
+                // Ocultar botones mientras carga
+                if (btnActivar) btnActivar.classList.add('d-none');
+                if (btnBloquear) btnBloquear.classList.add('d-none');
+
+                modal.show();
+
+                fetch(`/kit/detalle/${kitId}`)
+                    .then(respuesta => {
+                        if (!respuesta.ok) {
+                            throw new Error('No se pudo recuperar la información del kit.');
+                        }
+                        return respuesta.json();
+                    })
+                    .then(data => {
+                        estadoActualKit = !!data.activo;
+                        
+                        titulo.textContent = data.nombre || 'Detalle del Kit';
+                        imagen.src = data.imagen && data.imagen.trim() !== '' ? data.imagen : '/img/F1.png';
+                        imagen.onerror = () => imagen.src = '/img/F1.png';
+                        categoria.textContent = data.categoria || 'Sin categoría';
+                        nombre.textContent = data.nombre || 'Nombre del kit';
+                        descripcion.textContent = data.descripcion || 'Sin descripción disponible.';
+                        codigo.textContent = data.codigo || '';
+                        estado.textContent = data.activo ? 'Activo' : 'Inactivo';
+                        estado.classList.toggle('text-success', !!data.activo);
+                        estado.classList.toggle('text-danger', !data.activo);
+
+                        precioTotal.textContent = formatCurrency(data.precioTotal);
+                        descuento.textContent = `${formatPercent(data.descuentoPct)} (${formatCurrency(data.descuentoMonto)})`;
+                        precioFinal.textContent = formatCurrency(data.precioFinal);
+
+                        tabla.innerHTML = '';
+                        if (data.productos && data.productos.length) {
+                            data.productos.forEach(item => {
+                                const fila = document.createElement('tr');
+                                fila.innerHTML = `
+                                    <td>${item.productoNombre || 'Producto'}</td>
+                                    <td class="text-center">${item.cantidad}</td>
+                                    <td class="text-end">${formatCurrency(item.precioUnitario)}</td>
+                                    <td class="text-end">${formatCurrency(item.subtotal)}</td>
+                                `;
+                                tabla.appendChild(fila);
+                            });
+                        } else {
+                            tabla.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Este kit no tiene productos registrados.</td></tr>';
+                        }
+
+                        // Mostrar botones según el estado
+                        if (btnActivar && btnBloquear) {
+                            if (data.activo) {
+                                btnActivar.classList.add('d-none');
+                                btnBloquear.classList.remove('d-none');
+                            } else {
+                                btnActivar.classList.remove('d-none');
+                                btnBloquear.classList.add('d-none');
+                            }
+                        }
+                        
+                        // Disparar evento personalizado para que el otro scope pueda actualizar sus variables
+                        const evento = new CustomEvent('kitDetalleCargado', {
+                            detail: {
+                                kitId: kitIdActual,
+                                activo: !!data.activo
+                            }
+                        });
+                        document.dispatchEvent(evento);
+                        
+                        // También actualizar variables globales para el scope de los botones
+                        window.kitIdActualModal = kitIdActual;
+                        window.estadoActualKitModal = !!data.activo;
+
+                        carga.classList.add('d-none');
+                        contenido.classList.remove('d-none');
+                    })
+                    .catch(error => {
+                        carga.classList.add('d-none');
+                        alerta.textContent = error.message || 'Ocurrió un error inesperado.';
+                        alerta.classList.remove('d-none');
+                    });
+            });
+        });
+    })();
+
+    (function() {
+        const botonesAgregar = document.querySelectorAll('.btn-agregar-kit-carrito');
+        if (!botonesAgregar.length) {
+            return;
+        }
+
+        const obtenerCarrito = () => {
+            try {
+                return JSON.parse(localStorage.getItem('carrito') || '[]');
+            } catch (error) {
+                return [];
+            }
+        };
+
+        const guardarCarrito = (carrito) => {
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            if (typeof actualizarContadorCarrito === 'function') {
+                actualizarContadorCarrito();
+            }
+        };
+
+        const obtenerToast = () => {
+            let toast = document.getElementById('kitCarritoToast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'kitCarritoToast';
+                toast.className = 'alert d-none';
+                toast.style.position = 'fixed';
+                toast.style.bottom = '20px';
+                toast.style.right = '20px';
+                toast.style.zIndex = '1055';
+                toast.style.minWidth = '260px';
+                toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+                document.body.appendChild(toast);
+            }
+            return toast;
+        };
+
+        const mostrarMensajeCarrito = (mensaje, tipo) => {
+            const toast = obtenerToast();
+            toast.className = `alert alert-${tipo || 'success'}`;
+            toast.textContent = mensaje;
+            toast.classList.remove('d-none');
+            toast.style.opacity = '1';
+            
+            // Si es un mensaje de advertencia (kit bloqueado), mostrar por 1.5 segundos
+            const duracion = (tipo === 'warning') ? 1500 : 3200;
+            
+            setTimeout(() => {
+                toast.style.transition = 'opacity 0.6s ease';
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.classList.add('d-none');
+                    toast.style.opacity = '';
+                    toast.style.transition = '';
+                }, 600);
+            }, duracion);
+        };
+
+        window.__mostrarMensajeKitCarrito = mostrarMensajeCarrito;
+
+        const agregarKitAlCarrito = (detalleKit) => {
+            if (!detalleKit || !Array.isArray(detalleKit.productos) || !detalleKit.productos.length) {
+                mostrarMensajeCarrito('El kit no tiene productos para agregar.', 'warning');
+                return { cantidad: 0, descuentoTotal: 0 };
+            }
+
+            const productos = detalleKit.productos;
+            const totalSinDescuento = redondearMoneda(detalleKit.precioTotal);
+            const totalConDescuento = redondearMoneda(
+                detalleKit.precioFinal != null ? detalleKit.precioFinal : totalSinDescuento
+            );
+            const factorDescuento = (totalSinDescuento > 0 && totalConDescuento >= 0)
+                ? Math.min(totalConDescuento / totalSinDescuento, 1)
+                : 1;
+
+            const carrito = obtenerCarrito();
+            let itemsAgregados = 0;
+            let descuentoTotalAplicado = 0;
+
+            productos.forEach(producto => {
+                const productoId = producto && producto.productoId != null ? Number(producto.productoId) : null;
+                if (!productoId) {
+                    return;
+                }
+                const cantidad = Number(producto.cantidad || 0);
+                if (!cantidad || Number.isNaN(cantidad) || cantidad <= 0) {
+                    return;
+                }
+
+                const nombre = producto.productoNombre || 'Producto';
+                const precioUnitarioOriginal = producto.precioUnitario != null ? Number(producto.precioUnitario) : 0;
+
+                const subtotalOriginal = producto.subtotal != null
+                    ? Number(producto.subtotal)
+                    : precioUnitarioOriginal * cantidad;
+
+                const subtotalConDescuento = redondearMoneda(subtotalOriginal * factorDescuento);
+                const precioUnitarioConDescuento = cantidad > 0
+                    ? redondearMoneda(subtotalConDescuento / cantidad)
+                    : redondearMoneda(precioUnitarioOriginal * factorDescuento);
+
+                const descuentoUnitario = redondearMoneda(precioUnitarioOriginal - precioUnitarioConDescuento);
+                const descuentoLinea = redondearMoneda(descuentoUnitario * cantidad);
+                descuentoTotalAplicado += descuentoLinea;
+
+                const existente = carrito.find(item =>
+                    item.id === productoId &&
+                    redondearMoneda(item.precio) === precioUnitarioConDescuento
+                );
+
+                if (existente) {
+                    existente.cantidad += cantidad;
+                    existente.precioOriginal = redondearMoneda(existente.precioOriginal || precioUnitarioOriginal);
+                    existente.descuentoUnitario = redondearMoneda(existente.descuentoUnitario || descuentoUnitario);
+                    existente.origen = 'KIT';
+                    existente.kitId = detalleKit.id || null;
+                    existente.kitNombre = detalleKit.nombre || null;
+                } else {
+                    carrito.push({
+                        id: productoId,
+                        nombre: nombre,
+                        precio: precioUnitarioConDescuento,
+                        precioOriginal: redondearMoneda(precioUnitarioOriginal),
+                        cantidad: cantidad,
+                        stockDisponible: null,
+                        descuentoUnitario: descuentoUnitario,
+                        origen: 'KIT',
+                        kitId: detalleKit.id || null,
+                        kitNombre: detalleKit.nombre || null
+                    });
+                }
+
+                itemsAgregados += cantidad;
+            });
+
+            guardarCarrito(carrito);
+            return { cantidad: itemsAgregados, descuentoTotal: redondearMoneda(descuentoTotalAplicado) };
+        };
+
+        botonesAgregar.forEach(boton => {
+            boton.addEventListener('click', () => {
+                const kitId = boton.dataset.kitId;
+                const kitNombre = boton.dataset.kitNombre || 'Kit';
+                if (!kitId) {
+                    mostrarMensajeCarrito('No se pudo identificar el kit seleccionado.', 'danger');
+                    return;
+                }
+
+                // Verificar el estado del kit desde la tarjeta antes de hacer la petición
+                const tarjeta = boton.closest('.kit-card-item');
+                const estadoTarjeta = tarjeta ? tarjeta.dataset.estado : null;
+                
+                if (estadoTarjeta === 'INACTIVO') {
+                    mostrarMensajeCarrito('El kit se encuentra bloqueado.', 'warning');
+                    return;
+                }
+
+                boton.disabled = true;
+                boton.classList.add('disabled');
+                fetch(`/kit/detalle/${kitId}`)
+                    .then(respuesta => {
+                        if (!respuesta.ok) {
+                            throw new Error('No se pudo obtener la información del kit.');
+                        }
+                        return respuesta.json();
+                    })
+                    .then(data => {
+                        // Validar si el kit está activo
+                        if (!data.activo) {
+                            mostrarMensajeCarrito('El kit se encuentra bloqueado.', 'warning');
+                            return;
+                        }
+                        
+                        const resultado = agregarKitAlCarrito(data);
+                        if (resultado.cantidad > 0) {
+                            const partes = [`"${kitNombre}" fue agregado al carrito (${resultado.cantidad} producto(s))`];
+                            if (resultado.descuentoTotal > 0) {
+                                partes.push(`Descuento aplicado: S/. ${resultado.descuentoTotal.toFixed(2)}`);
+                            }
+                            mostrarMensajeCarrito(partes.join('. '), 'success');
+                        }
+                    })
+                    .catch(error => {
+                        mostrarMensajeCarrito('Ocurrió un error al agregar el kit al carrito.', 'danger');
+                    })
+                    .finally(() => {
+                        boton.disabled = false;
+                        boton.classList.remove('disabled');
+                    });
+            });
+        });
+    })();
+
+    if (typeof window.mostrarCarrito !== 'function') {
+        const modalCarritoEl = document.getElementById('modalCarrito');
+        const obtenerModalCarrito = () => {
+            if (!modalCarritoEl) {
+                return null;
+            }
+            return bootstrap.Modal.getOrCreateInstance(modalCarritoEl);
+        };
+
+        window.mostrarCarrito = function(forceMostrar = true) {
+            const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+            const contenido = document.getElementById('carritoContenido');
+
+            if (!contenido) {
+                return;
+            }
+
+            ocultarMensajeCarritoModal();
+
+            if (!carrito.length) {
+                contenido.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                        <h5>El carrito está vacío</h5>
+                        <p class="text-muted">Agrega productos o kits para comenzar tu pedido.</p>
+                    </div>
+                `;
+            } else {
+                let html = '<div class="table-responsive"><table class="table table-hover">';
+                html += '<thead style="background: linear-gradient(90deg, #ff69b4, #ffcc33); color: white;">';
+                html += '<tr><th>#</th><th>Producto</th><th class="text-center">Cantidad</th><th class="text-end">Precio Unit.</th><th class="text-end">Precio Total</th><th class="text-end">Desc.</th><th class="text-end">Subtotal</th><th class="text-center">Acción</th></tr>';
+                html += '</thead><tbody>';
+
+                let total = 0;
+                let totalDescuento = 0;
+
+                carrito.forEach((item, index) => {
+                    const precio = Number(item.precio || 0);
+                    const cantidad = Number(item.cantidad || 0);
+                    const precioOriginal = Number(item.precioOriginal != null ? item.precioOriginal : item.precio || 0);
+                    const precioTotal = calcularSubtotal(precioOriginal, cantidad);
+                    const subtotal = calcularSubtotal(precio, cantidad);
+                    const descuentoUnit = Number(item.descuentoUnitario || 0);
+                    const descuentoSubtotal = redondearMoneda(descuentoUnit * cantidad);
+                    totalDescuento += descuentoSubtotal;
+                    total += subtotal;
+                    html += `<tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${item.nombre || 'Producto'}</strong></td>
+                        <td class="text-center">${cantidad}</td>
+                        <td class="text-end">S/. ${precioOriginal.toFixed(2)}</td>
+                        <td class="text-end">S/. ${precioTotal.toFixed(2)}</td>
+                        <td class="text-end">${descuentoSubtotal > 0 ? `S/. ${descuentoSubtotal.toFixed(2)}` : '-'}</td>
+                        <td class="text-end fw-bold">S/. ${subtotal.toFixed(2)}</td>
+                        <td class="text-center">
+                            <button class="btn btn-sm btn-danger" onclick="eliminarDelCarrito(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+
+                html += '</tbody>';
+                html += `<tfoot style="background: #f8f9fa;">`;
+                if (totalDescuento > 0) {
+                    html += `<tr style="font-weight: bold;">
+                        <td colspan="6" class="text-end text-success">DESCUENTO APLICADO:</td>
+                        <td class="text-end text-success">- S/. ${totalDescuento.toFixed(2)}</td>
+                        <td></td>
+                    </tr>`;
+                }
+                html += `<tr style="font-weight: bold;">
+                        <td colspan="6" class="text-end">TOTAL:</td>
+                        <td class="text-end" style="color: #ff69b4; font-size: 1.2rem;">S/. ${total.toFixed(2)}</td>
+                        <td></td>
+                    </tr>`;
+                html += `</tfoot>`;
+                html += '</table></div>';
+
+                contenido.innerHTML = html;
+            }
+
+            const modal = obtenerModalCarrito();
+            if (!modal) {
+                return;
+            }
+            if (forceMostrar && !modalCarritoEl.classList.contains('show')) {
+                modal.show();
+            }
+        };
+
+        if (modalCarritoEl) {
+            modalCarritoEl.addEventListener('hidden.bs.modal', () => {
+                ocultarMensajeCarritoModal();
+            });
+        }
+    }
+
+    if (typeof window.eliminarDelCarrito !== 'function') {
+        window.eliminarDelCarrito = function(index) {
+            const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+            if (index < 0 || index >= carrito.length) {
+                return;
+            }
+            const eliminado = carrito.splice(index, 1)[0];
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            if (typeof actualizarContadorCarrito === 'function') {
+                actualizarContadorCarrito();
+            }
+            if (typeof window.mostrarCarrito === 'function') {
+                window.mostrarCarrito(false);
+            }
+            if (window.__mostrarMensajeKitCarrito) {
+                const mensaje = eliminado && eliminado.nombre
+                    ? `Se eliminó "${eliminado.nombre}" del carrito.`
+                    : 'Se eliminó un producto del carrito.';
+                window.__mostrarMensajeKitCarrito(mensaje, 'info');
+            }
+            const mensajeModal = eliminado && eliminado.nombre
+                ? `Se eliminó "${eliminado.nombre}" del carrito.`
+                : 'Se eliminó un producto del carrito.';
+            mostrarMensajeCarritoModal(mensajeModal, 'info');
+        };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const btnVaciar = document.getElementById('btnVaciarCarrito');
+        if (btnVaciar && !btnVaciar.dataset.listener) {
+            btnVaciar.dataset.listener = 'true';
+            btnVaciar.addEventListener('click', () => {
+                const carritoActual = JSON.parse(localStorage.getItem('carrito') || '[]');
+                if (!carritoActual.length) {
+                    mostrarMensajeCarritoModal('El carrito ya está vacío.', 'warning');
+                    return;
+                }
+
+                localStorage.removeItem('carrito');
+                if (typeof actualizarContadorCarrito === 'function') {
+                    actualizarContadorCarrito();
+                }
+                if (typeof window.mostrarCarrito === 'function') {
+                window.mostrarCarrito(false);
+                }
+                mostrarMensajeCarritoModal('Carrito vaciado correctamente.', 'info');
+            });
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const btnGenerarEvento = document.getElementById('btnGenerarEvento');
+        if (!btnGenerarEvento) {
+            return;
+        }
+
+        // Solo agregar listener si no existe uno global (evitar duplicados)
+        if (!btnGenerarEvento.dataset.listener) {
+            btnGenerarEvento.dataset.listener = 'true';
+            btnGenerarEvento.addEventListener('click', async () => {
+                const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+                if (!carrito.length) {
+                    if (typeof mostrarMensajeCarritoModal === 'function') {
+                        mostrarMensajeCarritoModal('El carrito está vacío. Agrega productos antes de generar un evento.', 'warning');
+                    }
+                    return;
+                }
+
+                // Verificar si el usuario está logueado
+                try {
+                    const response = await fetch('/api/verificar-sesion');
+                    const data = await response.json();
+                    
+                    if (!data.estaLogueado) {
+                        // Si no está logueado, redirigir a login
+                        const modalElement = document.getElementById('modalCarrito');
+                        if (modalElement) {
+                            const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                            if (modalInstance) {
+                                modalInstance.hide();
+                            }
+                        }
+                        window.location.href = '/login';
+                        return;
+                    }
+                    
+                    // Si está logueado, continuar con el flujo normal (sin mostrar mensaje)
+                    // Guardar productos en eventoProductos para la página de evento
+                    localStorage.setItem('eventoProductos', JSON.stringify(carrito));
+
+                    // Vaciar el carrito después de guardar los productos
+                    localStorage.removeItem('carrito');
+
+                    // Actualizar el contador del carrito
+                    if (typeof actualizarContadorCarrito === 'function') {
+                        actualizarContadorCarrito();
+                    }
+
+                    const modalElement = document.getElementById('modalCarrito');
+                    if (modalElement) {
+                        const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                        if (modalInstance) {
+                            modalInstance.hide();
+                        }
+                    }
+
+                    window.location.href = '/evento';
+                } catch (error) {
+                    // En caso de error, redirigir a login por seguridad
+                    window.location.href = '/login';
+                }
+            });
+        }
+    });
+
+    // Funcionalidad para bloquear/activar kits desde el modal
+    (function() {
+        const modalEl = document.getElementById('modalDetalleKit');
+        if (!modalEl) {
+            return;
+        }
+        
+        const alerta = document.getElementById('detalleKitAlerta');
+        const btnActivar = document.getElementById('btnActivarKit');
+        const btnBloquear = document.getElementById('btnBloquearKit');
+        const estado = document.getElementById('detalleKitEstado');
+        
+        let kitIdActual = null;
+        let estadoActualKit = null;
+        
+        // Sincronizar con variables globales si existen
+        const sincronizarVariables = () => {
+            if (window.kitIdActualModal) {
+                kitIdActual = window.kitIdActualModal;
+            }
+            if (window.estadoActualKitModal !== undefined) {
+                estadoActualKit = window.estadoActualKitModal;
+            }
+        };
+        
+        // Obtener referencias desde el scope anterior si están disponibles
+        const obtenerReferencias = () => {
+            const modalDetalle = document.getElementById('modalDetalleKit');
+            if (modalDetalle) {
+                const alertaEl = modalDetalle.querySelector('#detalleKitAlerta');
+                const estadoEl = modalDetalle.querySelector('#detalleKitEstado');
+                return { alertaEl, estadoEl };
+            }
+            return { alertaEl: alerta, estadoEl: estado };
+        };
+        
+        const mostrarMensajeEnModal = (mensaje, tipo) => {
+            const { alertaEl } = obtenerReferencias();
+            if (alertaEl) {
+                alertaEl.className = `alert alert-${tipo || 'success'}`;
+                alertaEl.textContent = mensaje;
+                alertaEl.classList.remove('d-none');
+                
+                // Auto-ocultar después de 4 segundos
+                setTimeout(() => {
+                    alertaEl.classList.add('d-none');
+                }, 4000);
+            }
+        };
+        
+        const cambiarEstadoKit = (nuevoEstado) => {
+            sincronizarVariables();
+            
+            if (!kitIdActual) {
+                mostrarMensajeEnModal('No se pudo identificar el kit seleccionado.', 'danger');
+                return;
+            }
+            
+            // Deshabilitar botones mientras se procesa
+            if (btnActivar) {
+                btnActivar.disabled = true;
+                btnActivar.classList.add('disabled');
+            }
+            if (btnBloquear) {
+                btnBloquear.disabled = true;
+                btnBloquear.classList.add('disabled');
+            }
+            
+            // Crear FormData para enviar el parámetro activo
+            const formData = new FormData();
+            formData.append('activo', nuevoEstado);
+            
+            fetch(`/kit/${kitIdActual}/toggle-activo`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(respuesta => {
+                if (!respuesta.ok) {
+                    throw new Error('Error en la respuesta del servidor.');
+                }
+                return respuesta.json();
+            })
+            .then(data => {
+                if (data.exito) {
+                    estadoActualKit = nuevoEstado;
+                    
+                    // Actualizar el estado en el modal
+                    const { estadoEl } = obtenerReferencias();
+                    if (estadoEl) {
+                        estadoEl.textContent = nuevoEstado ? 'Activo' : 'Inactivo';
+                        estadoEl.classList.toggle('text-success', nuevoEstado);
+                        estadoEl.classList.toggle('text-danger', !nuevoEstado);
+                    }
+                    
+                    // Actualizar visibilidad de botones
+                    if (btnActivar && btnBloquear) {
+                        if (nuevoEstado) {
+                            btnActivar.classList.add('d-none');
+                            btnBloquear.classList.remove('d-none');
+                        } else {
+                            btnActivar.classList.remove('d-none');
+                            btnBloquear.classList.add('d-none');
+                        }
+                    }
+                    
+                    // Actualizar el atributo data-estado de la tarjeta para los filtros y el badge visual
+                    const tarjetas = document.querySelectorAll('.kit-card-item');
+                    tarjetas.forEach(tarjeta => {
+                        const btnVerDetalle = tarjeta.querySelector('.btn-ver-detalle');
+                        if (btnVerDetalle && btnVerDetalle.dataset.kitId === kitIdActual.toString()) {
+                            tarjeta.dataset.estado = nuevoEstado ? 'ACTIVO' : 'INACTIVO';
+                            
+                            // Actualizar el badge de estado visual
+                            const badgeEstado = tarjeta.querySelector('.badge.bg-success, .badge.bg-danger');
+                            if (badgeEstado) {
+                                // Actualizar clases
+                                badgeEstado.classList.remove('bg-success', 'bg-danger');
+                                badgeEstado.classList.add(nuevoEstado ? 'bg-success' : 'bg-danger');
+                                
+                                // Actualizar ícono
+                                const icono = badgeEstado.querySelector('i.fas');
+                                if (icono) {
+                                    icono.classList.remove('fa-check-circle', 'fa-lock');
+                                    icono.classList.add(nuevoEstado ? 'fa-check-circle' : 'fa-lock');
+                                }
+                                
+                                // Actualizar texto
+                                const texto = badgeEstado.querySelector('span');
+                                if (texto) {
+                                    texto.textContent = nuevoEstado ? 'Activo' : 'Bloqueado';
+                                }
+                            }
+                        }
+                    });
+                    
+                    mostrarMensajeEnModal(data.mensaje || (nuevoEstado ? 'Kit activado correctamente.' : 'Kit bloqueado correctamente.'), 'success');
+                } else {
+                    mostrarMensajeEnModal(data.mensaje || 'Ocurrió un error al cambiar el estado del kit.', 'warning');
+                }
+            })
+            .catch(error => {
+                mostrarMensajeEnModal('Ocurrió un error al cambiar el estado del kit. Inténtalo nuevamente.', 'danger');
+            })
+            .finally(() => {
+                if (btnActivar) {
+                    btnActivar.disabled = false;
+                    btnActivar.classList.remove('disabled');
+                }
+                if (btnBloquear) {
+                    btnBloquear.disabled = false;
+                    btnBloquear.classList.remove('disabled');
+                }
+            });
+        };
+        
+        
+        // Actualizar variables cuando se abre el modal
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modalEl.addEventListener('show.bs.modal', () => {
+            // Obtener el kitId del botón que abrió el modal
+            const botonVerDetalle = document.querySelector('.btn-ver-detalle:focus, .btn-ver-detalle:hover');
+            if (botonVerDetalle && botonVerDetalle.dataset.kitId) {
+                kitIdActual = botonVerDetalle.dataset.kitId;
+            }
+        });
+        
+        // Escuchar cuando se carga el detalle del kit para actualizar las variables
+        document.addEventListener('kitDetalleCargado', (event) => {
+            if (event.detail && event.detail.kitId) {
+                kitIdActual = event.detail.kitId;
+                estadoActualKit = event.detail.activo;
+                window.kitIdActualModal = kitIdActual;
+                window.estadoActualKitModal = estadoActualKit;
+            }
+        });
+        
+        // Sincronizar al hacer click en los botones
+        if (btnActivar) {
+            btnActivar.addEventListener('click', () => {
+                sincronizarVariables();
+                cambiarEstadoKit(true);
+            });
+        }
+        
+        if (btnBloquear) {
+            btnBloquear.addEventListener('click', () => {
+                sincronizarVariables();
+                cambiarEstadoKit(false);
+            });
+        }
+    })();
+</script>
+</body>
+</html>

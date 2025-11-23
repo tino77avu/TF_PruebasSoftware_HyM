@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Devoluciones - AyM Designers</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome para iconos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Estilos globales -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <style>
+        .header-section {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33);
+            border-radius: 15px;
+            padding: 2rem;
+            color: white;
+            margin-bottom: 2rem;
+        }
+        
+        .status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .status-entregado {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .status-finalizado {
+            background: linear-gradient(135deg, #6f42c1, #5a32a3);
+            color: white;
+        }
+        
+        .search-filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Contenido -->
+<main class="container py-4">
+    <!-- Header -->
+    <div class="header-section text-center">
+        <h1 class="display-4 fw-bold mb-2">
+            <i class="fas fa-undo me-3"></i>Gestión de Devoluciones
+        </h1>
+        <p class="mb-0">Administra y rastrea las devoluciones de productos entregados y finalizados</p>
+    </div>
+
+    <!-- Filtros -->
+    <div class="search-filter-section">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input type="text" class="form-control" placeholder="Buscar devoluciones..." id="searchInput">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" id="dateFilter">
+                    <option value="">Filtrar por Fecha</option>
+                    <option value="today">Hoy</option>
+                    <option value="week">Esta semana</option>
+                    <option value="month">Este mes</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes de error y éxito -->
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+    
+    <!-- Tabla de devoluciones -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="tablaDevoluciones">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Envío ID</th>
+                            <th>Reserva ID</th>
+                            <th>Cliente</th>
+                            <th>Dirección</th>
+                            <th>Contacto</th>
+                            <th>Fecha Programada</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:if="${envios != null and !envios.isEmpty()}" 
+                            th:each="envio : ${envios}"
+                            th:data-envio-id="${envio.envioID}"
+                            th:data-reserva-id="${envio.reservaID}"
+                            th:data-cliente="${reservasMap != null and reservasMap.containsKey(envio.reservaID) and nombresClientes != null and reservasMap.get(envio.reservaID).clienteID != null ? nombresClientes.get(reservasMap.get(envio.reservaID).clienteID) : 'N/A'}"
+                            th:data-direccion="${envio.direccion != null ? envio.direccion : ''}"
+                            th:data-referencia="${envio.referencia != null ? envio.referencia : ''}"
+                            th:data-contacto="${envio.contacto != null ? envio.contacto : ''}"
+                            th:data-telefono="${envio.telefonoContacto != null ? envio.telefonoContacto : ''}"
+                            th:data-fecha-programada="${envio.fechaProgramada != null ? #temporals.format(envio.fechaProgramada, 'yyyy-MM-dd') : ''}"
+                            th:data-hora-programada="${envio.horaProgramada != null ? #temporals.format(envio.horaProgramada, 'HH:mm') : ''}"
+                            th:data-transportista="${envio.transportista != null ? envio.transportista : ''}"
+                            th:data-placa="${envio.placaVehiculo != null ? envio.placaVehiculo : ''}"
+                            th:data-estado="${envio.estadoEnvio.name()}"
+                            th:data-observacion="${envio.observacion != null ? envio.observacion : ''}"
+                            th:data-fecha-creacion="${envio.fechaCreacion != null ? #temporals.format(envio.fechaCreacion, 'yyyy-MM-dd HH:mm') : ''}">
+                            <td th:text="${envio.envioID}"></td>
+                            <td th:text="${envio.reservaID}"></td>
+                            <td>
+                                <span th:if="${reservasMap != null and reservasMap.containsKey(envio.reservaID) and nombresClientes != null and reservasMap.get(envio.reservaID).clienteID != null}" 
+                                      th:text="${nombresClientes.get(reservasMap.get(envio.reservaID).clienteID)}">N/A</span>
+                                <span th:unless="${reservasMap != null and reservasMap.containsKey(envio.reservaID) and nombresClientes != null and reservasMap.get(envio.reservaID).clienteID != null}">N/A</span>
+                            </td>
+                            <td>
+                                <span th:text="${envio.direccion != null ? envio.direccion : '-'}"></span>
+                            </td>
+                            <td>
+                                <span th:text="${envio.contacto != null ? envio.contacto : '-'}"></span>
+                                <span th:if="${envio.telefonoContacto != null and !envio.telefonoContacto.isEmpty()}">
+                                    <br><small class="text-muted" th:text="${envio.telefonoContacto}"></small>
+                                </span>
+                            </td>
+                            <td>
+                                <span th:if="${envio.fechaProgramada != null}" th:text="${#temporals.format(envio.fechaProgramada, 'dd/MM/yyyy')}"></span>
+                                <span th:if="${envio.horaProgramada != null}">
+                                    <br><small class="text-muted" th:text="${#temporals.format(envio.horaProgramada, 'HH:mm')}"></small>
+                                </span>
+                                <span th:unless="${envio.fechaProgramada != null}">-</span>
+                            </td>
+                            <td>
+                                <span th:class="'status-badge status-' + ${envio.estadoEnvio.name().toLowerCase().replace('_', '-')}" 
+                                      th:text="${envio.estadoEnvio.name()}">Estado</span>
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-info btnVerDetalle" title="Ver detalle">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-warning btnDevolver" 
+                                            th:data-envio-id="${envio.envioID}"
+                                            th:if="${envio.estadoEnvio.name() == 'ENTREGADO'}"
+                                            title="Devolver Mercadería">
+                                        <i class="fas fa-undo"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${envios == null or envios.isEmpty()}">
+                            <td colspan="8" class="text-center py-5">
+                                <i class="fas fa-undo fa-3x text-muted mb-3 d-block"></i>
+                                <h5 class="text-muted">No hay devoluciones registradas</h5>
+                                <p class="text-muted">No se encontraron envíos entregados o finalizados</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para ver detalles -->
+    <div class="modal fade" id="modalDetalleEnvio" tabindex="-1" aria-labelledby="modalDetalleEnvioLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalDetalleEnvioLabel">
+                        <i class="fas fa-truck me-2"></i>Detalle de Envío
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="contenidoDetalleEnvio">
+                    <!-- Contenido se llenará dinámicamente -->
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para confirmar devolución -->
+    <div class="modal fade" id="modalConfirmarDevolucion" tabindex="-1" aria-labelledby="modalConfirmarDevolucionLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title" id="modalConfirmarDevolucionLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Devolución
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Información básica del envío -->
+                    <div class="mb-4 p-3 bg-light rounded">
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="fas fa-info-circle me-2"></i>Información del Envío
+                        </h6>
+                        <div class="row" id="infoEnvioDevolucion">
+                            <!-- Se llenará dinámicamente -->
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>¿Estás seguro de que deseas procesar la devolución de esta mercadería?</strong>
+                    </div>
+                    <p class="mb-0">
+                        Al procesar la devolución:
+                    </p>
+                    <ul class="mt-2">
+                        <li>Los productos serán <strong>regresados al stock</strong> automáticamente</li>
+                        <li>Se registrará un movimiento de inventario tipo <strong>DEVOLUCIÓN</strong> para cada producto</li>
+                        <li>El estado del envío cambiará a <strong>FINALIZADO</strong></li>
+                    </ul>
+                    <p class="text-muted mt-3 mb-0">
+                        <small>Esta acción registrará la devolución en el inventario.</small>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i>Cancelar
+                    </button>
+                    <button type="button" class="btn btn-warning" id="btnConfirmarDevolucion">
+                        <i class="fas fa-check me-1"></i>Sí, procesar devolución
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Funcionalidad de búsqueda y filtros
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const dateFilter = document.getElementById('dateFilter');
+    const tablaDevoluciones = document.getElementById('tablaDevoluciones');
+    
+    function filterDevoluciones() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const dateValue = dateFilter.value;
+        
+        const filas = tablaDevoluciones.querySelectorAll('tbody tr');
+        
+        filas.forEach(fila => {
+            // Saltar la fila de "no hay devoluciones"
+            if (fila.querySelector('td[colspan]')) {
+                return;
+            }
+            
+            const textoFila = fila.textContent.toLowerCase();
+            
+            const matchesSearch = textoFila.includes(searchTerm);
+            const matchesDate = !dateValue; // Por ahora no implementamos filtro de fecha
+            
+            if (matchesSearch && matchesDate) {
+                fila.style.display = '';
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+    }
+    
+    if (searchInput) searchInput.addEventListener('input', filterDevoluciones);
+    if (dateFilter) dateFilter.addEventListener('change', filterDevoluciones);
+    
+    // Agregar event listeners a los botones de ver detalle
+    const botonesVerDetalle = document.querySelectorAll('.btnVerDetalle');
+    botonesVerDetalle.forEach(boton => {
+        boton.addEventListener('click', function() {
+            const fila = this.closest('tr');
+            verDetalle(fila);
+        });
+    });
+    
+    // Agregar event listeners a los botones de devolver
+    const botonesDevolver = document.querySelectorAll('.btnDevolver');
+    botonesDevolver.forEach(boton => {
+        boton.addEventListener('click', function() {
+            const fila = this.closest('tr');
+            procesarDevolucion(fila, this);
+        });
+    });
+    
+    // Event listener para el botón de confirmar devolución en el modal
+    const btnConfirmarDevolucion = document.getElementById('btnConfirmarDevolucion');
+    if (btnConfirmarDevolucion) {
+        btnConfirmarDevolucion.addEventListener('click', function() {
+            if (envioIDActualDevolucion && botonActualDevolucion) {
+                // Cerrar el modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('modalConfirmarDevolucion'));
+                if (modal) {
+                    modal.hide();
+                }
+                
+                // Deshabilitar el botón
+                botonActualDevolucion.disabled = true;
+                
+                // Realizar la petición
+                fetch(`/devoluciones/procesar/${envioIDActualDevolucion}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.text())
+                .then(data => {
+                    mostrarMensaje(data, 'success');
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                })
+                .catch(error => {
+                    mostrarMensaje('Error al procesar la devolución: ' + error.message, 'danger');
+                    botonActualDevolucion.disabled = false;
+                });
+                
+                // Limpiar variables
+                envioIDActualDevolucion = null;
+                botonActualDevolucion = null;
+            }
+        });
+    }
+});
+
+// Función para ver detalle del envío
+function verDetalle(fila) {
+    // Obtener datos de los atributos data
+    const envioID = fila.getAttribute('data-envio-id');
+    const reservaID = fila.getAttribute('data-reserva-id');
+    const cliente = fila.getAttribute('data-cliente') || 'N/A';
+    const direccion = fila.getAttribute('data-direccion') || '';
+    const referencia = fila.getAttribute('data-referencia') || '';
+    const contacto = fila.getAttribute('data-contacto') || '';
+    const telefono = fila.getAttribute('data-telefono') || '';
+    const fechaProgramada = fila.getAttribute('data-fecha-programada') || '';
+    const horaProgramada = fila.getAttribute('data-hora-programada') || '';
+    const transportista = fila.getAttribute('data-transportista') || '';
+    const placa = fila.getAttribute('data-placa') || '';
+    const estado = fila.getAttribute('data-estado') || '';
+    const observacion = fila.getAttribute('data-observacion') || '';
+    const fechaCreacion = fila.getAttribute('data-fecha-creacion') || '';
+    
+    // Construir el contenido del modal
+    let contenido = '<div class="row">';
+    
+    contenido += '<div class="col-md-6 mb-3">';
+    contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-hashtag me-2"></i>Envío ID</h6>';
+    contenido += '<p class="mb-0">' + envioID + '</p>';
+    contenido += '</div>';
+    
+    contenido += '<div class="col-md-6 mb-3">';
+    contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-calendar-check me-2"></i>Reserva ID</h6>';
+    contenido += '<p class="mb-0">' + reservaID + '</p>';
+    contenido += '</div>';
+    
+    contenido += '<div class="col-md-6 mb-3">';
+    contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-user me-2"></i>Cliente</h6>';
+    contenido += '<p class="mb-0">' + cliente + '</p>';
+    contenido += '</div>';
+    
+    contenido += '<div class="col-md-6 mb-3">';
+    contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-info-circle me-2"></i>Estado</h6>';
+    contenido += '<span class="status-badge status-' + estado.toLowerCase().replace('_', '-') + '">' + estado + '</span>';
+    contenido += '</div>';
+    
+    if (direccion) {
+        contenido += '<div class="col-md-12 mb-3">';
+        contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-map-marker-alt me-2"></i>Dirección</h6>';
+        contenido += '<p class="mb-0">' + direccion + '</p>';
+        contenido += '</div>';
+    }
+    
+    if (referencia) {
+        contenido += '<div class="col-md-6 mb-3">';
+        contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-bookmark me-2"></i>Referencia</h6>';
+        contenido += '<p class="mb-0">' + referencia + '</p>';
+        contenido += '</div>';
+    }
+    
+    if (contacto) {
+        contenido += '<div class="col-md-6 mb-3">';
+        contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-user-circle me-2"></i>Contacto</h6>';
+        contenido += '<p class="mb-0">' + contacto;
+        if (telefono) {
+            contenido += '<br><small class="text-muted">' + telefono + '</small>';
+        }
+        contenido += '</p>';
+        contenido += '</div>';
+    }
+    
+    if (fechaProgramada) {
+        contenido += '<div class="col-md-6 mb-3">';
+        contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-calendar-alt me-2"></i>Fecha Programada</h6>';
+        contenido += '<p class="mb-0">' + formatDate(fechaProgramada);
+        if (horaProgramada) {
+            contenido += ' - ' + horaProgramada;
+        }
+        contenido += '</p>';
+        contenido += '</div>';
+    }
+    
+    if (transportista) {
+        contenido += '<div class="col-md-6 mb-3">';
+        contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-truck me-2"></i>Transportista</h6>';
+        contenido += '<p class="mb-0">' + transportista;
+        if (placa) {
+            contenido += '<br><small class="text-muted">Placa: ' + placa + '</small>';
+        }
+        contenido += '</p>';
+        contenido += '</div>';
+    }
+    
+    if (observacion) {
+        contenido += '<div class="col-md-12 mb-3">';
+        contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-comment me-2"></i>Observaciones</h6>';
+        contenido += '<p class="mb-0">' + observacion + '</p>';
+        contenido += '</div>';
+    }
+    
+    if (fechaCreacion) {
+        contenido += '<div class="col-md-6 mb-3">';
+        contenido += '<h6 class="fw-bold text-primary"><i class="fas fa-clock me-2"></i>Fecha de Registro</h6>';
+        contenido += '<p class="mb-0">' + formatDateTime(fechaCreacion) + '</p>';
+        contenido += '</div>';
+    }
+    
+    contenido += '</div>';
+    
+    // Mostrar el modal
+    document.getElementById('contenidoDetalleEnvio').innerHTML = contenido;
+    const modal = new bootstrap.Modal(document.getElementById('modalDetalleEnvio'));
+    modal.show();
+}
+
+// Funciones auxiliares para formatear fechas
+function formatDate(dateString) {
+    if (!dateString) return '-';
+    const parts = dateString.split('-');
+    if (parts.length === 3) {
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
+    return dateString;
+}
+
+function formatDateTime(dateTimeString) {
+    if (!dateTimeString) return '-';
+    const parts = dateTimeString.split(' ');
+    if (parts.length === 2) {
+        return formatDate(parts[0]) + ' ' + parts[1];
+    }
+    return dateTimeString;
+}
+
+// Función para mostrar mensajes
+function mostrarMensaje(mensaje, tipo) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${tipo} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        <span>${mensaje}</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    `;
+    
+    const container = document.querySelector('.container');
+    if (container) {
+        container.insertBefore(alertDiv, container.firstChild);
+        
+        // Auto-ocultar después de 5 segundos
+        setTimeout(() => {
+            alertDiv.remove();
+        }, 5000);
+    }
+}
+
+// Variable global para almacenar el envioID y botón actual
+let envioIDActualDevolucion = null;
+let botonActualDevolucion = null;
+
+// Función para procesar devolución
+function procesarDevolucion(fila, boton) {
+    // Obtener datos de los atributos data de la fila
+    const envioID = fila.getAttribute('data-envio-id');
+    const reservaID = fila.getAttribute('data-reserva-id');
+    const cliente = fila.getAttribute('data-cliente') || 'N/A';
+    const direccion = fila.getAttribute('data-direccion') || '';
+    const fechaProgramada = fila.getAttribute('data-fecha-programada') || '';
+    const horaProgramada = fila.getAttribute('data-hora-programada') || '';
+    const contacto = fila.getAttribute('data-contacto') || '';
+    const telefono = fila.getAttribute('data-telefono') || '';
+    
+    // Guardar para usar en la confirmación
+    envioIDActualDevolucion = envioID;
+    botonActualDevolucion = boton;
+    
+    // Construir el HTML con la información básica del envío
+    let infoHTML = '';
+    
+    infoHTML += '<div class="col-md-6 mb-2">';
+    infoHTML += '<h6 class="fw-bold text-secondary small mb-1"><i class="fas fa-hashtag me-1"></i>Envío ID</h6>';
+    infoHTML += '<p class="mb-0">' + envioID + '</p>';
+    infoHTML += '</div>';
+    
+    infoHTML += '<div class="col-md-6 mb-2">';
+    infoHTML += '<h6 class="fw-bold text-secondary small mb-1"><i class="fas fa-calendar-check me-1"></i>Reserva ID</h6>';
+    infoHTML += '<p class="mb-0">' + reservaID + '</p>';
+    infoHTML += '</div>';
+    
+    infoHTML += '<div class="col-md-6 mb-2">';
+    infoHTML += '<h6 class="fw-bold text-secondary small mb-1"><i class="fas fa-user me-1"></i>Cliente</h6>';
+    infoHTML += '<p class="mb-0">' + cliente + '</p>';
+    infoHTML += '</div>';
+    
+    if (direccion) {
+        infoHTML += '<div class="col-md-6 mb-2">';
+        infoHTML += '<h6 class="fw-bold text-secondary small mb-1"><i class="fas fa-map-marker-alt me-1"></i>Dirección</h6>';
+        infoHTML += '<p class="mb-0">' + direccion + '</p>';
+        infoHTML += '</div>';
+    }
+    
+    if (contacto || telefono) {
+        infoHTML += '<div class="col-md-6 mb-2">';
+        infoHTML += '<h6 class="fw-bold text-secondary small mb-1"><i class="fas fa-user-circle me-1"></i>Contacto</h6>';
+        infoHTML += '<p class="mb-0">';
+        if (contacto) {
+            infoHTML += contacto;
+        }
+        if (telefono) {
+            if (contacto) infoHTML += '<br>';
+            infoHTML += '<small class="text-muted">' + telefono + '</small>';
+        }
+        infoHTML += '</p>';
+        infoHTML += '</div>';
+    }
+    
+    if (fechaProgramada) {
+        infoHTML += '<div class="col-md-6 mb-2">';
+        infoHTML += '<h6 class="fw-bold text-secondary small mb-1"><i class="fas fa-calendar-alt me-1"></i>Fecha Programada</h6>';
+        infoHTML += '<p class="mb-0">' + formatDate(fechaProgramada);
+        if (horaProgramada) {
+            infoHTML += ' - ' + horaProgramada;
+        }
+        infoHTML += '</p>';
+        infoHTML += '</div>';
+    }
+    
+    // Insertar la información en el modal
+    document.getElementById('infoEnvioDevolucion').innerHTML = infoHTML;
+    
+    // Mostrar el modal de confirmación
+    const modal = new bootstrap.Modal(document.getElementById('modalConfirmarDevolucion'));
+    modal.show();
+}
+</script>
+
+</body>
+</html>
+

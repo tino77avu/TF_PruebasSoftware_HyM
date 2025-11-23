@@ -1,0 +1,31 @@
+<!-- Modal Carrito -->
+<div th:fragment="carrito-modal" class="modal fade" id="modalCarrito" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33);">
+                <h5 class="modal-title">
+                    <i class="fas fa-shopping-cart me-2"></i>Carrito de Compras
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="carritoContenido">
+                    <!-- Contenido dinámico -->
+                </div>
+                <div id="carritoMensaje" class="alert alert-info d-none mt-3 mb-0" role="alert"></div>
+            </div>
+            <div class="modal-footer" style="background: #f8f9fa;">
+                <button type="button" class="btn btn-danger" id="btnVaciarCarrito">
+                    <i class="fas fa-trash me-2"></i>Vaciar Carrito
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cerrar
+                </button>
+                <button type="button" class="btn btn-success" id="btnGenerarEvento">
+                    <i class="fas fa-calendar-plus me-2"></i>Generar Evento
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+

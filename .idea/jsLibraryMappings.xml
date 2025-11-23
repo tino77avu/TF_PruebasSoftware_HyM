@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="JavaScriptLibraryMappings">
+    <excludedPredefinedLibrary name="TF_AyM/TF_DAW_AyM/frontend/angular-app/node_modules" />
+    <excludedPredefinedLibrary name="TF_AyM/TF_DAW_AyM/frontend/node_modules" />
+  </component>
+</project>

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <style>
+        /* Estilos para el navbar con efecto de subrayado */
+        .navbar-nav .nav-link {
+            color: white !important;
+            font-weight: 500;
+            padding: 8px 16px !important;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background: none !important;
+            border: none !important;
+            border-bottom: 3px solid transparent;
+        }
+        
+        /* Ajustar padding del navbar para que todo baje */
+        header.navbar {
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        
+        header.navbar .container {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+        }
+        
+        /* Asegurar que todos los nav-items estén alineados verticalmente */
+        .navbar-nav {
+            align-items: center;
+        }
+        
+        .navbar-nav .nav-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-nav .nav-link:hover,
+        .navbar-nav .nav-link:focus,
+        .navbar-nav .dropdown-toggle:hover {
+            color: white !important;
+            text-decoration: none;
+            border-bottom: 3px solid white;
+        }
+        
+        /* Estilos para el dropdown */
+        .navbar-nav .dropdown-menu {
+            background: linear-gradient(135deg, #ff69b4 0%, #ffcc33 100%) !important;
+            border: none !important;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1) !important;
+            border-radius: 8px !important;
+            margin-top: 5px !important;
+            padding: 8px 0 !important;
+            min-width: 200px !important;
+        }
+        
+        .navbar-nav .dropdown-item {
+            color: white !important;
+            padding: 10px 20px !important;
+            transition: all 0.3s ease !important;
+            font-weight: 500 !important;
+        }
+        
+        .navbar-nav .dropdown-item:hover {
+            background-color: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+            padding-left: 25px !important;
+        }
+        
+        .navbar-nav .dropdown-item:focus {
+            background-color: rgba(255, 255, 255, 0.2) !important;
+            color: white !important;
+        }
+        
+        .dropdown-toggle::after {
+            margin-left: 5px;
+        }
+        
+        /* Estilo especial para el botón Login */
+        .navbar-nav .btn-outline-light {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            color: white !important;
+            padding: 8px 16px !important;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-nav .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.2) !important;
+            border-color: rgba(255, 255, 255, 0.5) !important;
+            color: white !important;
+        }
+        
+        /* Estilos para información del usuario */
+        .user-info-container {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-left: 30px;
+            padding-left: 30px;
+            border-left: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .user-info {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+        }
+        
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            min-height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff69b4 0%, #ffcc33 100%) !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white !important;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: white !important;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+        
+        /* Botón de cerrar sesión con más separación */
+        .user-info-container form {
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+        
+        .invitado-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .invitado-info {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .invitado-avatar {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            min-height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff69b4 0%, #ffcc33 100%) !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white !important;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .invitado-text {
+            font-weight: 600;
+            color: white !important;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+        
+        /* Alinear el botón Login con los items del menú */
+        .invitado-container .btn-outline-light.nav-link-btn {
+            margin-left: 0;
+            padding: 8px 16px !important;
+        }
+        
+        /* Ajustar el nav-item para alinear con los otros items */
+        .nav-item.d-flex {
+            align-items: center;
+        }
+        
+        /* Asegurar que el user-info-container también esté alineado */
+        .nav-item .user-info-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Estilo para la etiqueta Invitado */
+        .invitado-label {
+            color: white;
+            font-weight: 500;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            white-space: nowrap;
+            margin-right: 15px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        /* Estilo para mostrar el nombre del usuario */
+        .user-name-display {
+            color: white;
+            font-weight: 500;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            white-space: nowrap;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        /* Asegurar que el nav-item con invitado tenga los elementos en línea */
+        .nav-item:has(.invitado-label) {
+            display: flex;
+            align-items: center;
+            flex-direction: row;
+        }
+        
+        /* Responsive: ajustar espaciado en pantallas pequeñas */
+        @media (max-width: 991px) {
+            .user-info-container {
+                margin-left: 0;
+                padding-left: 0;
+                border-left: none;
+                border-top: 2px solid rgba(255, 255, 255, 0.3);
+                padding-top: 15px;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- ===== NAVBAR (fragmento) ===== -->
+<header th:fragment="navbar" class="navbar navbar-expand-lg sticky-top shadow-sm"
+        style="background: linear-gradient(90deg, #ff69b4, #ffcc33);">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-light" th:href="@{/AyMDesigner}">AyM DESIGNERS</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <nav id="mainNav" class="collapse navbar-collapse">
+            <!-- SIEMPRE alineado a la derecha -->
+            <ul class="navbar-nav ms-auto">
+                <!-- Inicio - Todos pueden ver -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/AyMDesigner}">Inicio</a>
+                </li>
+                
+                <!-- Catálogo (desplegable) - Solo si tiene al menos una opción visible -->
+                <li class="nav-item dropdown" th:if="${puedeVerKit || puedeVerProductos || puedeVerCategorias || puedeVerStock}">
+                    <a class="nav-link dropdown-toggle" href="#" id="catalogoDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Catálogo
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="catalogoDropdown">
+                        <li th:if="${puedeVerKit}"><a class="dropdown-item" th:href="@{/kit}">Kit</a></li>
+                        <li th:if="${puedeVerProductos}"><a class="dropdown-item" th:href="@{/productos}">Productos</a></li>
+                        <li th:if="${puedeVerCategorias}"><a class="dropdown-item" th:href="@{/categoria}">Categorías</a></li>
+                        <li th:if="${puedeVerStock}"><a class="dropdown-item" th:href="@{/stock}">Stock</a></li>
+                    </ul>
+                </li>
+                
+                <!-- Eventos (desplegable) - Solo si está logueado y tiene al menos una opción visible -->
+                <li class="nav-item dropdown" th:if="${estaLogueado && (puedeVerCrearEvento || puedeVerMisEventos)}">
+                    <a class="nav-link dropdown-toggle" href="#" id="eventosDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Eventos
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="eventosDropdown">
+                        <li th:if="${puedeVerCrearEvento}"><a class="dropdown-item" th:href="@{/evento}">Crear Evento</a></li>
+                        <li th:if="${puedeVerMisEventos}"><a class="dropdown-item" th:href="@{/eventos}">Mis Eventos</a></li>
+                    </ul>
+                </li>
+                
+                <!-- Usuarios (desplegable) - Solo si tiene al menos una opción visible -->
+                <li class="nav-item dropdown" th:if="${puedeVerGestionUsuario || puedeVerRoles || puedeVerMiCuenta}">
+                    <a class="nav-link dropdown-toggle" href="#" id="usuariosDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Usuarios
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="usuariosDropdown">
+                        <li th:if="${puedeVerGestionUsuario}"><a class="dropdown-item" th:href="@{/usuarios}">Gestión de Usuarios</a></li>
+                        <li th:if="${puedeVerRoles}"><a class="dropdown-item" th:href="@{/roles}">Roles</a></li>
+                        <li th:if="${puedeVerMiCuenta}"><a class="dropdown-item" th:href="@{/mi-cuenta}">Mi Cuenta</a></li>
+                    </ul>
+                </li>
+                
+                <!-- Servicios (desplegable) - Solo si tiene al menos una opción visible -->
+                <li class="nav-item dropdown" th:if="${puedeVerEntregas || puedeVerDevoluciones}">
+                    <a class="nav-link dropdown-toggle" href="#" id="serviciosDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        Servicios
+                    </a>
+                    <ul class="dropdown-menu" aria-labelledby="serviciosDropdown">
+                        <li th:if="${puedeVerEntregas}"><a class="dropdown-item" th:href="@{/entregas}">Entregas</a></li>
+                        <li th:if="${puedeVerDevoluciones}"><a class="dropdown-item" th:href="@{/devoluciones}">Devoluciones</a></li>
+                    </ul>
+                </li>
+                
+                <!-- Contacto - Todos pueden ver -->
+                <li class="nav-item">
+                    <a class="nav-link" th:href="@{/contacto}">Contacto</a>
+                </li>
+                
+                <!-- Información del usuario / Invitado - Alineado a la derecha -->
+                <li class="nav-item" th:if="${!estaLogueado}">
+                    <a class="btn btn-outline-light" th:href="@{/login}">Login</a>
+                </li>
+                <li class="nav-item" th:if="${estaLogueado}" th:with="nombreCompleto=${usuarioLogueado?.nombreCompleto != null ? usuarioLogueado.nombreCompleto : ''}, partesNombre=${nombreCompleto != null and !nombreCompleto.isEmpty() ? nombreCompleto.split(' ') : null}, primerNombre=${partesNombre != null and partesNombre.length > 0 ? partesNombre[0] : 'Usuario'}">
+                    <button class="btn btn-outline-light" type="button" th:text="${primerNombre}">Usuario</button>
+                    <form th:action="@{/logout}" method="post" class="d-inline ms-2">
+                        <button type="submit" class="btn btn-outline-light">Cerrar Sesión</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+
+</body>
+</html>

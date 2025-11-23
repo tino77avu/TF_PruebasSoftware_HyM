@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Kit - AyM Designers</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 24px;
+        }
+
+        .info-section {
+            background: linear-gradient(135deg, rgba(255,105,180,0.12), rgba(255,204,51,0.12));
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .form-section {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+            padding: 24px;
+        }
+
+        .table thead th {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.4px;
+            color: #6c757d;
+        }
+
+        .badge-producto {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: #fff;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+        }
+
+        .product-row {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            padding: 20px;
+        }
+
+        .totales-card {
+            background: rgba(255,105,180,0.08);
+            border-radius: 12px;
+            padding: 16px;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-6 fw-bold mb-2">Registrar Kit</h1>
+        <p class="mb-0">Crea un kit agrupando productos y define descuentos especiales</p>
+    </div>
+</section>
+
+<main class="container pb-5">
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="info-section h-100">
+                <h5 class="fw-bold mb-3">Consejos</h5>
+                <ul class="list-unstyled small mb-4">
+                    <li class="mb-2"><i class="fas fa-check-circle me-2 text-success"></i>El código debe ser único y fácil de identificar.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle me-2 text-success"></i>Agrega productos activos para calcular automáticamente el total.</li>
+                    <li class="mb-2"><i class="fas fa-check-circle me-2 text-success"></i>El descuento se aplicará sobre el total de productos.</li>
+                </ul>
+                <h6 class="fw-bold text-uppercase small">Recuerda</h6>
+                <p class="small mb-0">Los kits activos aparecerán en la lista principal y se actualizarán los totales automáticamente.</p>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="form-section">
+                <div th:if="${errores != null and errores.containsKey('general')}" class="alert alert-danger" th:text="${errores.get('general')}"></div>
+
+                <form th:action="@{/kit/registro}" method="post" enctype="multipart/form-data" class="needs-validation" novalidate
+                      th:classappend="${errores != null ? ' was-validated' : ''}">
+                    <input type="hidden" name="detallesJson" id="detallesJson" th:value="${detallesJson}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre *</label>
+                            <input type="text" class="form-control" name="nombre" maxlength="150" required
+                                   th:value="${valores?.get('nombre')}"
+                                   th:classappend="${errores != null and errores.containsKey('nombre') ? ' is-invalid' : ''}">
+                            <div class="invalid-feedback"
+                                 th:classappend="${errores != null and errores.containsKey('nombre') ? ' d-block' : ''}"
+                                 th:text="${errores != null and errores.containsKey('nombre') ? errores.get('nombre') : 'Ingresa el nombre del kit.'}">
+                                Ingresa el nombre del kit.
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Categoría *</label>
+                            <select class="form-select" name="categoriaId" required
+                                    th:classappend="${errores != null and errores.containsKey('categoriaId') ? ' is-invalid' : ''}">
+                                <option value="">Selecciona una categoría</option>
+                                <option th:each="categoria : ${categorias}"
+                                        th:value="${categoria.categoriaID}"
+                                        th:selected="${valores?.get('categoriaId')} == ${categoria.categoriaID}"
+                                        th:text="${categoria.nombre}">Categoría</option>
+                            </select>
+                            <div class="invalid-feedback"
+                                 th:classappend="${errores != null and errores.containsKey('categoriaId') ? ' d-block' : ''}"
+                                 th:text="${errores != null and errores.containsKey('categoriaId') ? errores.get('categoriaId') : 'Selecciona la categoría del kit.'}">
+                                Selecciona la categoría del kit.
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label class="form-label">Descuento (%)</label>
+                            <input type="number" class="form-control" name="descuentoPct" step="0.01" min="0" max="100"
+                                   th:value="${valores?.get('descuentoPct')}"
+                                   th:classappend="${errores != null and errores.containsKey('descuentoPct') ? ' is-invalid' : ''}">
+                            <div class="invalid-feedback"
+                                 th:classappend="${errores != null and errores.containsKey('descuentoPct') ? ' d-block' : ''}"
+                                 th:text="${errores != null and errores.containsKey('descuentoPct') ? errores.get('descuentoPct') : 'Ingresa un valor entre 0 y 100.'}">
+                                Ingresa un valor entre 0 y 100.
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Descripción *</label>
+                            <textarea class="form-control" name="descripcion" rows="3" maxlength="500" required
+                                      th:text="${valores?.get('descripcion')}"
+                                      th:classappend="${errores != null and errores.containsKey('descripcion') ? ' is-invalid' : ''}"></textarea>
+                            <div class="invalid-feedback"
+                                 th:classappend="${errores != null and errores.containsKey('descripcion') ? ' d-block' : ''}"
+                                 th:text="${errores != null and errores.containsKey('descripcion') ? errores.get('descripcion') : 'Describe brevemente el kit.'}">
+                                Describe brevemente el kit.
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Imagen del Kit</label>
+                            <input type="file" class="form-control" name="imagen" accept="image/*">
+                            <small class="text-muted">Formato JPG/PNG, máximo 2MB.</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Estado *</label>
+                            <select class="form-select" name="estado"
+                                    th:classappend="${errores != null and errores.containsKey('estado') ? ' is-invalid' : ''}">
+                                <option value="ACTIVO" th:selected="${valores == null or valores.get('estado') == null or valores.get('estado') == 'ACTIVO'}">Activo</option>
+                                <option value="INACTIVO" th:selected="${valores?.get('estado') == 'INACTIVO'}">Inactivo</option>
+                            </select>
+                            <div class="invalid-feedback"
+                                 th:classappend="${errores != null and errores.containsKey('estado') ? ' d-block' : ''}"
+                                 th:text="${errores != null and errores.containsKey('estado') ? errores.get('estado') : 'Selecciona el estado del kit.'}">
+                                Selecciona el estado del kit.
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="mb-3">
+                        <h5 class="mb-0">Productos del Kit</h5>
+                        <div class="text-danger small mt-2" th:if="${errores != null and errores.containsKey('detalles')}"
+                             th:text="${errores.get('detalles')}"></div>
+                    </div>
+
+                    <div class="product-row mb-3">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label">Producto</label>
+                                <select class="form-select" id="productoSelect">
+                                    <option value="">Selecciona un producto</option>
+                                    <option th:each="producto : ${productos}"
+                                            th:value="${producto.productoID}"
+                                            th:data-precio="${producto.precio != null ? producto.precio : 0}"
+                                            th:text="${producto.nombre}">
+                                        Producto
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Cantidad</label>
+                                <input type="number" class="form-control" id="cantidadInput" min="1" value="1">
+                            </div>
+                            <div class="col-md-3">
+                                <button type="button" class="btn btn-success w-100" id="btnAgregarLista">
+                                    <i class="fas fa-cart-plus me-1"></i>Agregar producto
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-hover align-middle" id="tablaDetalles">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center">Cantidad</th>
+                                <th class="text-end">Precio Unit.</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-center">Acción</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr class="text-muted" id="filaVacia">
+                                <td colspan="5" class="text-center py-4">Agrega productos para construir el kit.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="totales-card mb-4">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold">Total de productos:</span>
+                            <span class="fw-bold" id="totalGeneral">S/ 0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 justify-content-center">
+                        <button type="submit" class="btn btn-warning px-5"><i class="fas fa-save me-2"></i>Guardar Kit</button>
+                        <a th:href="@{/kit}" class="btn btn-outline-secondary px-5">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script th:inline="javascript">
+    const PRODUCTOS_DATA = /*[[${productosJson}]]*/ '[]';
+</script>
+<script>
+    (function () {
+        'use strict';
+        const formulario = document.querySelector('.needs-validation');
+        const detallesInput = document.getElementById('detallesJson');
+        const tablaDetalles = document.querySelector('#tablaDetalles tbody');
+        const filaVacia = document.getElementById('filaVacia');
+        const totalGeneral = document.getElementById('totalGeneral');
+        const productoSelect = document.getElementById('productoSelect');
+        const cantidadInput = document.getElementById('cantidadInput');
+        const btnAgregarLista = document.getElementById('btnAgregarLista');
+
+        let detalles = [];
+        let productosCatalogo = [];
+
+        try {
+            productosCatalogo = JSON.parse(PRODUCTOS_DATA);
+        } catch (e) {
+            productosCatalogo = [];
+        }
+
+        const inicial = detallesInput.value;
+        if (inicial) {
+            try {
+                const datos = JSON.parse(inicial);
+                if (Array.isArray(datos)) {
+                    detalles = datos.map(d => ({
+                        productoId: d.productoId,
+                        cantidad: d.cantidad
+                    }));
+                    renderizarTabla();
+                }
+            } catch (e) {
+                detalles = [];
+            }
+        }
+
+        if (formulario) {
+            formulario.addEventListener('submit', function (event) {
+                if (!formulario.checkValidity() || detalles.length === 0) {
+                    if (detalles.length === 0) {
+                        alert('Debes agregar al menos un producto al kit.');
+                    }
+                    event.preventDefault();
+                    event.stopPropagation();
+                } else {
+                    detallesInput.value = JSON.stringify(detalles);
+                }
+                formulario.classList.add('was-validated');
+            }, false);
+        }
+
+        const agregarProducto = () => {
+            const productoId = productoSelect.value;
+            const cantidad = parseInt(cantidadInput.value, 10);
+
+            if (!productoId) {
+                alert('Selecciona un producto.');
+                return;
+            }
+            if (!cantidad || cantidad <= 0) {
+                alert('La cantidad debe ser mayor a cero.');
+                return;
+            }
+
+            const existente = detalles.find(det => det.productoId == productoId);
+            if (existente) {
+                existente.cantidad += cantidad;
+            } else {
+                detalles.push({ productoId: parseInt(productoId, 10), cantidad });
+            }
+
+            productoSelect.value = '';
+            cantidadInput.value = 1;
+            renderizarTabla();
+        };
+
+        btnAgregarLista.addEventListener('click', agregarProducto);
+
+        function renderizarTabla() {
+            tablaDetalles.innerHTML = '';
+            if (detalles.length === 0) {
+                tablaDetalles.appendChild(filaVacia);
+                filaVacia.style.display = '';
+                totalGeneral.textContent = 'S/ 0.00';
+                return;
+            }
+
+            filaVacia.style.display = 'none';
+            let total = 0;
+
+            detalles.forEach(detalle => {
+                const productoInfo = productosCatalogo.find(p => p.id === detalle.productoId) || {};
+                const precio = Number(productoInfo.precio || 0);
+                const subtotal = precio * detalle.cantidad;
+                total += subtotal;
+
+                const fila = document.createElement('tr');
+                fila.innerHTML = `
+                    <td>
+                        <span class="badge-producto">${productoInfo.nombre || 'Producto'}</span>
+                    </td>
+                    <td class="text-center">${detalle.cantidad}</td>
+                    <td class="text-end">S/ ${precio.toFixed(2)}</td>
+                    <td class="text-end">S/ ${subtotal.toFixed(2)}</td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-id="${detalle.productoId}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                fila.querySelector('button').addEventListener('click', () => {
+                    detalles = detalles.filter(d => d.productoId !== detalle.productoId);
+                    renderizarTabla();
+                });
+                tablaDetalles.appendChild(fila);
+            });
+
+            totalGeneral.textContent = 'S/ ' + total.toFixed(2);
+            detallesInput.value = JSON.stringify(detalles);
+        }
+    })();
+</script>
+</body>
+</html>

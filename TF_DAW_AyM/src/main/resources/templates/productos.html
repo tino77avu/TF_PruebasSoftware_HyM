@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - AyM Designers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 40px 0;
+            margin-bottom: 30px;
+        }
+        
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .product-header {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .product-body {
+            padding: 25px;
+        }
+        
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+        }
+        
+        .product-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .product-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .product-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .product-stock {
+            background: #f8f9fa;
+            padding: 10px 16px;
+            border-radius: 12px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stock-total {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #28a745;
+        }
+
+        .stock-minimo {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .product-price-compact {
+            background: linear-gradient(120deg, rgba(255,105,180,0.15), rgba(255,204,51,0.25));
+            border-radius: 12px;
+            padding: 10px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: right;
+            border: 1px solid rgba(255,105,180,0.25);
+            min-width: 140px;
+        }
+
+        .product-price-compact .price-label {
+            font-size: 0.8rem;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #ff5c93;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .product-price-compact .price-value {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #ff6b35;
+            margin: 0;
+        }
+        
+        .product-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-activo {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-inactivo {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .product-price-tag {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: linear-gradient(120deg, rgba(255,105,180,0.1), rgba(255,204,51,0.1));
+            border: 1px solid rgba(255,105,180,0.25);
+            margin-top: 10px;
+        }
+
+        .product-price-tag .price-label {
+            font-weight: 600;
+            color: #ff5c93;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .product-price-tag .price-value {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #ff6b35;
+        }
+        
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .btn-edit {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-view {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-block {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .search-filter-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .no-products {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .no-products i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h1 class="display-4 fw-bold mb-3">Gestión de Productos</h1>
+                    <p class="lead">Administra el catálogo de productos del sistema</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Mensajes de error y éxito -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${msg}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            <span th:text="${msg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex gap-3">
+                    <a href="/registro-producto-nuevo" class="btn btn-warning btn-lg" th:if="${esAdministradorOEditor}">
+                        <i class="fas fa-plus me-2"></i>Agregar Producto
+                    </a>
+                    <button class="btn btn-secondary btn-lg" onclick="history.back()">
+                        <i class="fas fa-arrow-left me-2"></i>Regresar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter Section -->
+        <div class="search-filter-section">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-search"></i>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Buscar productos..." id="searchInput">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="statusFilter">
+                        <option value="">Filtrar por Estado</option>
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="categoryFilter">
+                        <option value="">Filtrar por Categoría</option>
+                        <option th:each="categoria : ${categorias}" th:value="${categoria.categoriaID}" th:text="${categoria.nombre}">Categoría</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="row" id="productsGrid">
+            <!-- Mensajes de error y éxito -->
+            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+            <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+            
+            <!-- Lista de productos -->
+            <div th:if="${productos != null and !productos.isEmpty()}" th:each="producto : ${productos}" class="col-lg-4 col-md-6 mb-4">
+                <div class="product-card">
+                    <div class="product-header">
+                        <h5 class="mb-0" th:text="${producto.nombre}">Nombre del Producto</h5>
+                    </div>
+                    <div class="product-body">
+                        <!-- Imagen del producto -->
+                        <img th:if="${producto.imagenUrl != null and !producto.imagenUrl.isEmpty()}" 
+                             th:src="${producto.imagenUrl}" 
+                             class="product-image" 
+                             alt="Imagen del producto">
+                        <div th:unless="${producto.imagenUrl != null and !producto.imagenUrl.isEmpty()}" 
+                             class="product-image d-flex align-items-center justify-content-center bg-light">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        
+                        <!-- Descripción -->
+                        <p class="product-description" th:text="${producto.descripcion != null ? producto.descripcion : 'Sin descripción'}">Descripción del producto</p>
+                        
+                        <!-- Categoría -->
+                        <div class="product-category" th:text="${producto.categoria.nombre}" th:data-category-id="${producto.categoria.categoriaID}">Categoría</div>
+                        
+                        <!-- Información de stock y precio -->
+                        <div class="product-info">
+                            <div class="product-stock">
+                                <div class="stock-total" th:text="'Stock: ' + ${producto.stockTotal}">Stock: 100</div>
+                                <div class="stock-minimo" th:text="'Mínimo: ' + ${producto.stockMinimo}">Mínimo: 10</div>
+                            </div>
+                            <div class="product-price-compact">
+                                <span class="price-label">Precio</span>
+                                <span class="price-value"
+                                      th:text="${'S/ ' + #numbers.formatDecimal(producto.precio != null ? producto.precio : 0, 1, 'COMMA', 2, 'POINT')}">
+                                    S/ 0.00
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Estado y acciones -->
+                        <div class="product-status">
+                            <span th:id="'producto-estado-' + ${producto.productoID}"
+                                  th:class="'status-badge ' + (${producto.activo} ? 'status-activo' : 'status-inactivo')" 
+                                  th:text="${producto.activo ? 'Activo' : 'Inactivo'}">Activo</span>
+                        </div>
+                        
+                        <!-- Botón Agregar al Carrito -->
+                        <div class="mb-3">
+                            <button class="btn btn-warning w-100 btn-agregar-carrito" 
+                                    th:data-producto-id="${producto.productoID}"
+                                    th:data-producto-nombre="${producto.nombre}"
+                                    th:data-producto-precio="${producto.precio}"
+                                    th:data-producto-stock="${producto.stockTotal}"
+                                    th:data-producto-activo="${producto.activo}"
+                                    title="Agregar al carrito">
+                                <i class="fas fa-shopping-cart me-2"></i>Agregar al Carrito
+                            </button>
+                        </div>
+                        
+                        <!-- Botones de acción - Solo para ADMINISTRADOR o EDITOR -->
+                        <div class="product-actions" th:if="${esAdministradorOEditor}">
+                            <a th:href="@{/productos-lista/modificar/{id}(id=${producto.productoID})}" 
+                               class="action-btn btn-edit" 
+                               title="Modificar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button class="action-btn btn-view" 
+                                    th:onclick="'activarProducto(' + ${producto.productoID} + ')'" 
+                                    title="Activar">
+                                <i class="fas fa-check-circle"></i>
+                            </button>
+                            <button class="action-btn btn-block" 
+                                    th:onclick="'bloquearProducto(' + ${producto.productoID} + ')'" 
+                                    title="Bloquear">
+                                <i class="fas fa-lock"></i>
+                            </button>
+                            <a th:href="@{/productos-lista/eliminar/{id}(id=${producto.productoID})}" 
+                               class="action-btn btn-delete" 
+                               title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mensaje cuando no hay productos -->
+            <div th:if="${productos == null or productos.isEmpty()}" class="col-12">
+                <div class="no-products">
+                    <i class="fas fa-box-open"></i>
+                    <h4>No hay productos registrados</h4>
+                    <p>Comienza agregando tu primer producto al catálogo.</p>
+                    <a href="/registro-producto-nuevo" class="btn btn-warning" th:if="${esAdministradorOEditor}">
+                        <i class="fas fa-plus me-2"></i>Agregar Producto
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Área de mensajes en el pie del formulario -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div id="mensajePie" class="alert alert-info d-none" role="alert" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 1050; min-width: 300px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <span id="mensajePieTexto"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para agregar cantidad -->
+    <div class="modal fade" id="modalCantidad" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border: none; border-radius: 15px; overflow: hidden;">
+                <div class="modal-header text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33); border: none;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fas fa-shopping-cart me-2"></i>Agregar al Carrito
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <h6 class="fw-bold mb-2" id="modalProductoNombre">Producto</h6>
+                    <p class="text-muted small mb-3">Stock disponible: <span id="modalStockDisponible" class="fw-bold text-success">0</span></p>
+                    
+                    <div class="mb-3">
+                        <label for="modalCantidadInput" class="form-label fw-bold">Cantidad *</label>
+                        <input type="number" 
+                               class="form-control form-control-lg" 
+                               id="modalCantidadInput" 
+                               min="1" 
+                               value="1"
+                               style="border-color: #ff69b4; font-size: 1.5rem; text-align: center;">
+                        <div class="invalid-feedback" id="modalCantidadError"></div>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border: none; background: #f8f9fa;">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cancelar
+                    </button>
+                    <button type="button" class="btn btn-warning" id="btnConfirmarCantidad" style="background: linear-gradient(90deg, #ffcc33, #ffd700); border: none; font-weight: bold;">
+                        <i class="fas fa-check me-2"></i>Agregar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para ver carrito -->
+    <div class="modal fade" id="modalCarrito" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content" style="border: none; border-radius: 15px; overflow: hidden;">
+                <div class="modal-header text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33); border: none;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fas fa-shopping-cart me-2"></i>Carrito de Compras
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="carritoContenido">
+                        <!-- Se llenará dinámicamente -->
+                    </div>
+                </div>
+                <div class="modal-footer" style="border: none; background: #f8f9fa;">
+                    <button type="button" class="btn btn-danger" id="btnVaciarCarrito">
+                        <i class="fas fa-trash me-2"></i>Vaciar Carrito
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>Cerrar
+                    </button>
+                    <button type="button" class="btn btn-success" id="btnGenerarEvento">
+                        <i class="fas fa-calendar-plus me-2"></i>Generar Evento
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        const redondearMoneda = (valor) => {
+            const numero = Number(valor || 0);
+            return Math.round((numero + Number.EPSILON) * 100) / 100;
+        };
+
+        const calcularSubtotal = (precioUnitario, cantidad) => {
+            const precio = Number(precioUnitario || 0);
+            const qty = Number(cantidad || 0);
+            return redondearMoneda(precio * qty);
+        };
+    
+        // Funcionalidad de búsqueda y filtros
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const statusFilter = document.getElementById('statusFilter');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const productsGrid = document.getElementById('productsGrid');
+            
+            function filterProducts() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const statusValue = statusFilter.value;
+                const categoryValue = categoryFilter.value;
+                
+                const productCards = productsGrid.querySelectorAll('.product-card');
+                
+                productCards.forEach(card => {
+                    const title = card.querySelector('.product-title, h5').textContent.toLowerCase();
+                    const description = card.querySelector('.product-description').textContent.toLowerCase();
+                    const status = card.querySelector('.status-badge').textContent.toLowerCase();
+                    const categoryElement = card.querySelector('.product-category');
+                    const categoryId = categoryElement.getAttribute('data-category-id');
+                    
+                    const matchesSearch = title.includes(searchTerm) || description.includes(searchTerm);
+                    const matchesStatus = !statusValue || (statusValue === 'true' && status === 'activo') || (statusValue === 'false' && status === 'inactivo');
+                    const matchesCategory = !categoryValue || categoryId === categoryValue;
+                    
+                    if (matchesSearch && matchesStatus && matchesCategory) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+            
+            searchInput.addEventListener('input', filterProducts);
+            statusFilter.addEventListener('change', filterProducts);
+            categoryFilter.addEventListener('change', filterProducts);
+        });
+        
+        // Ocultar mensajes flash automáticamente después de 1 segundo
+        document.addEventListener('DOMContentLoaded', function() {
+            const alertMessages = document.querySelectorAll('.alert.alert-success, .alert.alert-danger');
+            alertMessages.forEach(function(alert) {
+                setTimeout(function() {
+                    alert.style.transition = 'opacity 0.5s ease-out';
+                    alert.style.opacity = '0';
+                    setTimeout(function() {
+                        alert.remove();
+                    }, 500);
+                }, 1000);
+            });
+        });
+        
+        // Bloquear producto
+        function bloquearProducto(id) {
+            fetch('/productos-lista/bloquear/' + id, {
+                method: 'POST'
+            })
+            .then(response => {
+                return response.text().then(data => {
+                    if (response.ok) {
+                        mostrarMensajePie(data, 'success');
+                        actualizarEstadoProducto(id, false);
+                    } else {
+                        mostrarMensajePie(data, 'warning');
+                    }
+                });
+            })
+            .catch(error => {
+                mostrarMensajePie('Error al bloquear el producto', 'danger');
+            });
+        }
+        
+        // Activar producto
+        function activarProducto(id) {
+            fetch('/productos-lista/activar/' + id, {
+                method: 'POST'
+            })
+            .then(response => {
+                return response.text().then(data => {
+                    if (response.ok) {
+                        mostrarMensajePie(data, 'success');
+                        actualizarEstadoProducto(id, true);
+                    } else {
+                        mostrarMensajePie(data, 'warning');
+                    }
+                });
+            })
+            .catch(error => {
+                mostrarMensajePie('Error al activar el producto', 'danger');
+            });
+        }
+        
+        // Actualizar estado del producto sin recargar
+        function actualizarEstadoProducto(id, activo) {
+            const estadoBadge = document.getElementById('producto-estado-' + id);
+            if (estadoBadge) {
+                if (activo) {
+                    estadoBadge.className = 'status-badge status-activo';
+                    estadoBadge.textContent = 'Activo';
+                } else {
+                    estadoBadge.className = 'status-badge status-inactivo';
+                    estadoBadge.textContent = 'Inactivo';
+                }
+            }
+            
+            // Actualizar el atributo data-producto-activo del botón de agregar al carrito
+            const card = estadoBadge ? estadoBadge.closest('.product-card') : null;
+            if (card) {
+                const btnAgregar = card.querySelector('.btn-agregar-carrito');
+                if (btnAgregar) {
+                    btnAgregar.setAttribute('data-producto-activo', activo.toString());
+                }
+            }
+        }
+        
+        // Mostrar mensaje en el pie
+        function mostrarMensajePie(mensaje, tipo) {
+            const mensajePie = document.getElementById('mensajePie');
+            const mensajePieTexto = document.getElementById('mensajePieTexto');
+            
+            if (!mensajePie || !mensajePieTexto) return;
+            
+            mensajePie.className = 'alert alert-' + tipo + ' d-block';
+            mensajePieTexto.textContent = mensaje;
+            
+            mensajePie.style.display = 'block';
+            
+            // Si es un mensaje de advertencia (producto bloqueado), mostrar por 1.5 segundos
+            const duracion = (tipo === 'warning') ? 1500 : 4000;
+            
+            setTimeout(() => {
+                mensajePie.classList.remove('d-block');
+                mensajePie.classList.add('d-none');
+                mensajePie.style.display = 'none';
+            }, duracion);
+        }
+        
+        // ========== FUNCIONALIDAD DE CARRITO ==========
+        
+        // Agregar event listeners a los botones de agregar al carrito
+        document.addEventListener('DOMContentLoaded', function() {
+            const botonesAgregar = document.querySelectorAll('.btn-agregar-carrito');
+            botonesAgregar.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.getAttribute('data-producto-id'));
+                    const nombre = this.getAttribute('data-producto-nombre');
+                    const precio = parseFloat(this.getAttribute('data-producto-precio'));
+                    const stock = parseInt(this.getAttribute('data-producto-stock')) || 0;
+                    const activo = this.getAttribute('data-producto-activo') === 'true';
+                    
+                    // Validar si el producto está activo
+                    if (!activo) {
+                        mostrarMensajePie('El producto se encuentra bloqueado.', 'warning');
+                        return;
+                    }
+                    
+                    // Validar si hay stock disponible
+                    if (stock <= 0) {
+                        mostrarMensajePie('No hay stock disponible para este producto.', 'warning');
+                        return;
+                    }
+                    
+                    agregarAlCarrito(id, nombre, precio, stock);
+                });
+            });
+        });
+        
+        // Variables globales para el modal de cantidad
+        let productoActual = null;
+        
+        // Agregar producto al carrito
+        function agregarAlCarrito(id, nombre, precio, stockDisponible) {
+            // Guardar datos del producto actual
+            productoActual = {
+                id: id,
+                nombre: nombre,
+                precio: precio,
+                stockDisponible: stockDisponible
+            };
+            
+            // Actualizar modal con información del producto
+            document.getElementById('modalProductoNombre').textContent = nombre;
+            document.getElementById('modalStockDisponible').textContent = stockDisponible;
+            document.getElementById('modalCantidadInput').value = 1;
+            document.getElementById('modalCantidadInput').max = stockDisponible;
+            document.getElementById('modalCantidadError').textContent = '';
+            document.getElementById('modalCantidadInput').classList.remove('is-invalid');
+            
+            // Mostrar modal
+            const modal = new bootstrap.Modal(document.getElementById('modalCantidad'));
+            modal.show();
+        }
+        
+        // Confirmar agregar al carrito
+        document.addEventListener('DOMContentLoaded', function() {
+            const btnConfirmar = document.getElementById('btnConfirmarCantidad');
+            if (btnConfirmar) {
+                btnConfirmar.addEventListener('click', function() {
+                    const cantidadInput = document.getElementById('modalCantidadInput');
+                    const cantidadNum = parseInt(cantidadInput.value);
+                    const errorDiv = document.getElementById('modalCantidadError');
+                    
+                    // Validaciones
+                    if (isNaN(cantidadNum) || cantidadNum <= 0) {
+                        cantidadInput.classList.add('is-invalid');
+                        errorDiv.textContent = 'Por favor ingresa una cantidad válida';
+                        return;
+                    }
+                    
+                    if (cantidadNum > productoActual.stockDisponible) {
+                        cantidadInput.classList.add('is-invalid');
+                        errorDiv.textContent = 'La cantidad supera el stock disponible';
+                        return;
+                    }
+                    
+                    // Obtener carrito actual del localStorage
+                    let carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+                    const precioActual = redondearMoneda(productoActual.precio);
+                    
+                    // Verificar si el producto ya está en el carrito
+                    const productoExistente = carrito.find(item =>
+                        item.id === productoActual.id &&
+                        redondearMoneda(item.precio) === precioActual
+                    );
+                    
+                    if (productoExistente) {
+                        // Verificar que la suma no supere el stock
+                        const nuevaCantidad = productoExistente.cantidad + cantidadNum;
+                        if (nuevaCantidad > productoActual.stockDisponible) {
+                            cantidadInput.classList.add('is-invalid');
+                            errorDiv.textContent = 'Ya tienes ' + productoExistente.cantidad + ' en el carrito. Total superaría el stock';
+                            return;
+                        }
+                        productoExistente.cantidad = nuevaCantidad;
+                        productoExistente.precioOriginal = redondearMoneda(productoExistente.precioOriginal || precioActual);
+                        productoExistente.descuentoUnitario = redondearMoneda(productoExistente.descuentoUnitario || 0);
+                        productoExistente.origen = productoExistente.origen || 'PRODUCTO';
+                    } else {
+                        // Agregar nuevo producto al carrito
+                        carrito.push({
+                            id: productoActual.id,
+                            nombre: productoActual.nombre,
+                            precio: precioActual,
+                            precioOriginal: precioActual,
+                            cantidad: cantidadNum,
+                            stockDisponible: productoActual.stockDisponible,
+                            descuentoUnitario: 0,
+                            origen: 'PRODUCTO'
+                        });
+                    }
+                    
+                    // Guardar en localStorage
+                    localStorage.setItem('carrito', JSON.stringify(carrito));
+                    
+                    // Actualizar contador
+                    actualizarContadorCarrito();
+                    
+                    // Cerrar modal
+                    bootstrap.Modal.getInstance(document.getElementById('modalCantidad')).hide();
+                    
+                    // Mostrar mensaje
+                    mostrarMensajePie('Se agregaron ' + cantidadNum + ' unidad(es) de "' + productoActual.nombre + '" al carrito', 'success');
+                });
+            }
+        });
+        
+        
+        // Mostrar carrito en modal
+        function mostrarCarrito(forceMostrar = true) {
+            const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+            const contenido = document.getElementById('carritoContenido');
+            
+            if (carrito.length === 0) {
+                contenido.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                        <h5>El carrito está vacío</h5>
+                        <p class="text-muted">Agrega productos para comenzar tu pedido</p>
+                    </div>
+                `;
+            } else {
+                let html = '<div class="table-responsive"><table class="table table-hover">';
+                html += '<thead style="background: linear-gradient(90deg, #ff69b4, #ffcc33); color: white;">';
+                html += '<tr><th>#</th><th>Producto</th><th class="text-center">Cantidad</th><th class="text-end">Precio Total</th><th class="text-end">Desc.</th><th class="text-end">Subtotal</th><th class="text-center">Acción</th></tr>';
+                html += '</thead><tbody>';
+                
+                let total = 0;
+                let totalDescuento = 0;
+                
+                carrito.forEach((item, index) => {
+                    const precioOriginal = Number(item.precioOriginal != null ? item.precioOriginal : item.precio || 0);
+                    const precio = Number(item.precio || 0);
+                    const cantidad = Number(item.cantidad || 0);
+                    const precioTotal = calcularSubtotal(precioOriginal, cantidad);
+                    const subtotal = calcularSubtotal(precio, cantidad);
+                    const descuentoUnit = Number(item.descuentoUnitario || 0);
+                    const descuentoSubtotal = redondearMoneda(descuentoUnit * cantidad);
+                    totalDescuento += descuentoSubtotal;
+                    total += subtotal;
+                    html += '<tr>';
+                    html += '<td>' + (index + 1) + '</td>';
+                    html += '<td><strong>' + item.nombre + '</strong></td>';
+                    html += '<td class="text-center">' + cantidad + '</td>';
+                    html += '<td class="text-end">S/. ' + precioTotal.toFixed(2) + '</td>';
+                    html += '<td class="text-end">' + (descuentoSubtotal > 0 ? 'S/. ' + descuentoSubtotal.toFixed(2) : '-') + '</td>';
+                    html += '<td class="text-end fw-bold">S/. ' + subtotal.toFixed(2) + '</td>';
+                    html += '<td class="text-center">';
+                    html += '<button class="btn btn-sm btn-danger" onclick="eliminarDelCarrito(' + index + ')"><i class="fas fa-trash"></i></button>';
+                    html += '</td>';
+                    html += '</tr>';
+                });
+                
+                html += '</tbody>';
+                html += '<tfoot style="background: #f8f9fa;">';
+                if (totalDescuento > 0) {
+                    html += '<tr style="font-weight: bold;">';
+                    html += '<td colspan="5" class="text-end text-success">DESCUENTO APLICADO:</td>';
+                    html += '<td class="text-end text-success">- S/. ' + totalDescuento.toFixed(2) + '</td>';
+                    html += '<td></td>';
+                    html += '</tr>';
+                }
+                html += '<tr style="font-weight: bold;">';
+                html += '<td colspan="5" class="text-end">TOTAL:</td>';
+                html += '<td class="text-end" style="color: #ff69b4; font-size: 1.2rem;">S/. ' + total.toFixed(2) + '</td>';
+                html += '<td></td>';
+                html += '</tr>';
+                html += '</tfoot>';
+                html += '</table></div>';
+                
+                contenido.innerHTML = html;
+            }
+            
+            // Mostrar modal
+        const modalElement = document.getElementById('modalCarrito');
+        if (!modalElement) {
+            return;
+        }
+        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        if (forceMostrar && !modalElement.classList.contains('show')) {
+            modal.show();
+        } else if (!forceMostrar) {
+            modal.handleUpdate();
+        }
+        }
+        
+        // Eliminar producto del carrito
+        function eliminarDelCarrito(index) {
+            let carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+            const productoEliminado = carrito[index];
+            carrito.splice(index, 1);
+            localStorage.setItem('carrito', JSON.stringify(carrito));
+            actualizarContadorCarrito();
+            mostrarCarrito(false); // Recargar el modal sin reabrirlo
+            mostrarMensajePie('Producto "' + productoEliminado.nombre + '" eliminado del carrito', 'info');
+        }
+        
+        // Vaciar carrito
+        document.addEventListener('DOMContentLoaded', function() {
+            const btnVaciar = document.getElementById('btnVaciarCarrito');
+            if (btnVaciar && !btnVaciar.dataset.listener) {
+                btnVaciar.dataset.listener = 'true';
+                btnVaciar.addEventListener('click', function() {
+                    const carritoActual = JSON.parse(localStorage.getItem('carrito') || '[]');
+                    if (!carritoActual.length) {
+                        mostrarMensajePie('El carrito ya está vacío.', 'warning');
+                        return;
+                    }
+                    
+                    localStorage.removeItem('carrito');
+                    actualizarContadorCarrito();
+                    mostrarCarrito(false);
+                    mostrarMensajePie('Carrito vaciado correctamente.', 'info');
+                });
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const btnGenerarEvento = document.getElementById('btnGenerarEvento');
+            if (!btnGenerarEvento) {
+                return;
+            }
+
+            // Solo agregar listener si no existe uno global (evitar duplicados)
+            if (!btnGenerarEvento.dataset.listener) {
+                btnGenerarEvento.dataset.listener = 'true';
+                btnGenerarEvento.addEventListener('click', async function() {
+                    const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+                    if (!carrito.length) {
+                        if (typeof mostrarMensajeCarritoModal === 'function') {
+                            mostrarMensajeCarritoModal('El carrito está vacío. Agrega productos antes de generar un evento.', 'warning');
+                        } else if (typeof mostrarMensajePie === 'function') {
+                            mostrarMensajePie('El carrito está vacío. Agrega productos antes de generar un evento.', 'warning');
+                        }
+                        return;
+                    }
+
+                    // Verificar si el usuario está logueado
+                    try {
+                        const response = await fetch('/api/verificar-sesion');
+                        const data = await response.json();
+                        
+                        if (!data.estaLogueado) {
+                            // Si no está logueado, redirigir a login
+                            const modalElement = document.getElementById('modalCarrito');
+                            if (modalElement) {
+                                const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                                if (modalInstance) {
+                                    modalInstance.hide();
+                                }
+                            }
+                            window.location.href = '/login';
+                            return;
+                        }
+                        
+                        // Si está logueado, continuar con el flujo normal (sin mostrar mensaje)
+                        // Guardar productos en eventoProductos para la página de evento
+                        localStorage.setItem('eventoProductos', JSON.stringify(carrito));
+
+                        // Vaciar el carrito después de guardar los productos
+                        localStorage.removeItem('carrito');
+
+                        // Actualizar el contador del carrito
+                        if (typeof actualizarContadorCarrito === 'function') {
+                            actualizarContadorCarrito();
+                        }
+
+                        const modalElement = document.getElementById('modalCarrito');
+                        if (modalElement) {
+                            const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                            if (modalInstance) {
+                                modalInstance.hide();
+                            }
+                        }
+
+                        window.location.href = '/evento';
+                    } catch (error) {
+                        // En caso de error, redirigir a login por seguridad
+                        window.location.href = '/login';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

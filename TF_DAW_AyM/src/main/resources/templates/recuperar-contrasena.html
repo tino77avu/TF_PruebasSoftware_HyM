@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña - AyM Designers</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Estilos globales - DESPUÉS de Bootstrap para sobrescribir -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+    </style>
+    
+    <style>
+        .min-vh-75 {
+            min-height: 75vh;
+        }
+        
+        .recover-header {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33);
+            height: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Contenido -->
+<main class="container d-flex justify-content-center align-items-center min-vh-75 py-4">
+    <div class="row justify-content-center w-100">
+        <div class="col-12 col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <!-- Tira superior decorativa -->
+                <div class="recover-header"></div>
+
+                <div class="card-body p-4 p-md-4">
+                    <h1 class="display-6 fw-bold mb-3 mt-0">Recuperar Contraseña</h1>
+                    
+                    <div id="codigoAlert" class="alert d-none" role="alert"></div>
+                    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                    <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+
+                    <div class="row g-4">
+                        <!-- Columna izquierda: información -->
+                        <div class="col-lg-5">
+                            <p class="fs-6 mb-3">
+                                ¡No te preocupes! Puedes recuperar tu contraseña ingresando tu información de contacto.
+                            </p>
+
+                            <div class="mt-3">
+                                <p class="mb-1 fw-semibold text-uppercase small">¿Necesitas ayuda?</p>
+                                <p>Si tienes problemas para recuperar tu contraseña, contáctanos.</p>
+
+                                <p class="mb-1 fw-semibold text-uppercase small">Tiempo de respuesta</p>
+                                <p>Procesaremos tu solicitud en menos de 24 horas.</p>
+
+                                <p class="mb-1 fw-semibold text-uppercase small">Seguridad</p>
+                                <p>Tus datos están protegidos con encriptación de grado bancario.</p>
+                            </div>
+                        </div>
+
+                        <!-- Columna derecha: formulario -->
+                        <div class="col-lg-7">
+                            <form th:action="@{/recuperar-contrasena}"
+                                  method="post"
+                                  class="needs-validation"
+                                  novalidate
+                                  th:classappend="${errores != null ? ' was-validated' : ''}">
+                                <div class="mb-3">
+                                    <label class="form-label" for="correo">Correo *</label>
+                                    <input type="email"
+                                           class="form-control"
+                                           id="correo"
+                                           name="correo"
+                                           required
+                                           th:value="${valores?.get('correo')}"
+                                           th:classappend="${(errores != null and errores.containsKey('correo')) ? ' is-invalid' : ''}">
+                                    <div class="invalid-feedback"
+                                         th:classappend="${(errores != null and errores.containsKey('correo')) ? ' d-block' : ''}"
+                                         th:text="${(errores != null and errores.containsKey('correo')) ? errores.get('correo') : 'Ingresa un correo electrónico válido.'}">
+                                        Ingresa un correo electrónico válido.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <label class="form-label mb-0" for="codigo">Código Validación *</label>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnSolicitarCodigo">
+                                            Obtener código
+                                        </button>
+                                    </div>
+                                    <input type="text"
+                                           class="form-control"
+                                           id="codigo"
+                                           name="codigo"
+                                           required
+                                           th:value="${valores?.get('codigo')}"
+                                           th:classappend="${(errores != null and errores.containsKey('codigo')) ? ' is-invalid' : ''}">
+                                    <div class="invalid-feedback"
+                                         th:classappend="${(errores != null and errores.containsKey('codigo')) ? ' d-block' : ''}"
+                                         th:text="${(errores != null and errores.containsKey('codigo')) ? errores.get('codigo') : 'Ingresa el código de validación enviado a tu correo.'}">
+                                        Ingresa el código de validación enviado a tu correo.
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="nueva">Nueva Contraseña *</label>
+                                        <input type="password"
+                                               class="form-control"
+                                               id="nueva"
+                                               name="nueva"
+                                               minlength="8"
+                                               required
+                                               pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&._-])[A-Za-z\\d@$!%*?&._-]{8,}$"
+                                               th:classappend="${(errores != null and errores.containsKey('nueva')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('nueva')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('nueva')) ? errores.get('nueva') : 'Debe tener mínimo 8 caracteres con mayúsculas, minúsculas, números y símbolo.'}">
+                                            Debe tener mínimo 8 caracteres con mayúsculas, minúsculas, números y símbolo.
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label" for="confirmacion">Confirmación *</label>
+                                        <input type="password"
+                                               class="form-control"
+                                               id="confirmacion"
+                                               name="confirmacion"
+                                               required
+                                               th:classappend="${(errores != null and errores.containsKey('confirmacion')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('confirmacion')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('confirmacion')) ? errores.get('confirmacion') : 'Repite la nueva contraseña ingresada.'}">
+                                            Repite la nueva contraseña ingresada.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-warning px-5">Enviar</button>
+                                </div>
+                            </form>
+                        
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <p class="mb-0">¿Recordaste tu contraseña? <a href="/login" class="text-decoration-none" style="color: #ff69b4; font-weight: 600;">Volver al Login</a></p>
+                    </div>
+                </div>
+
+                <!-- Tira inferior decorativa -->
+                <div style="height:10px;background:linear-gradient(90deg,#ffcc33,#ff69b4);
+                      border-bottom-left-radius:15px;border-bottom-right-radius:15px;"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Modal Solicitar Código -->
+<div class="modal fade" id="modalCodigo" tabindex="-1" aria-labelledby="modalCodigoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(90deg, #ff69b4, #ffcc33); color: white;">
+                <h5 class="modal-title" id="modalCodigoLabel">Solicitar código de verificación</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formSolicitudCodigo" novalidate>
+                    <div class="mb-3">
+                        <label for="correoSolicitud" class="form-label">Correo electrónico *</label>
+                        <input type="email" class="form-control" id="correoSolicitud" placeholder="tu.correo@dominio.com" required>
+                        <div id="correoSolicitudError" class="invalid-feedback d-none">
+                            Ingresa un correo electrónico válido.
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="formSolicitudCodigo" class="btn btn-primary" id="btnEnviarCodigo">Enviar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    (function () {
+        'use strict';
+        var correoInput = document.querySelector('input[name="correo"]');
+        var codigoInput = document.querySelector('input[name="codigo"]');
+        var nuevaInput = document.querySelector('input[name="nueva"]');
+        var confirmacionInput = document.querySelector('input[name="confirmacion"]');
+        var passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&._-])[A-Za-z\d@$!%*?&._-]{8,}$/;
+
+        if (correoInput) {
+            correoInput.addEventListener('input', function () {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(this.value)) {
+                    this.setCustomValidity('Ingresa un correo electrónico válido');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        if (codigoInput) {
+            codigoInput.addEventListener('input', function () {
+                if (this.value.trim().length < 4) {
+                    this.setCustomValidity('El código debe tener al menos 4 caracteres.');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        var validarPasswords = function () {
+            if (nuevaInput && !passwordRegex.test(nuevaInput.value)) {
+                nuevaInput.setCustomValidity('La contraseña debe tener mínimo 8 caracteres, incluir mayúsculas, minúsculas, números y un símbolo.');
+            } else if (nuevaInput) {
+                nuevaInput.setCustomValidity('');
+            }
+
+            if (confirmacionInput && nuevaInput && nuevaInput.value !== confirmacionInput.value) {
+                confirmacionInput.setCustomValidity('Las contraseñas no coinciden');
+            } else if (confirmacionInput) {
+                confirmacionInput.setCustomValidity('');
+            }
+        };
+
+        if (nuevaInput) {
+            nuevaInput.addEventListener('input', validarPasswords);
+        }
+        if (confirmacionInput) {
+            confirmacionInput.addEventListener('input', validarPasswords);
+        }
+
+        var forms = document.querySelectorAll('.needs-validation');
+        Array.prototype.slice.call(forms).forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                validarPasswords();
+
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+
+    (function () {
+        const modalElement = document.getElementById('modalCodigo');
+        const modalCodigo = modalElement ? new bootstrap.Modal(modalElement) : null;
+        const btnSolicitarCodigo = document.getElementById('btnSolicitarCodigo');
+        const correoPrincipalInput = document.getElementById('correo');
+        const correoSolicitudInput = document.getElementById('correoSolicitud');
+        const formSolicitudCodigo = document.getElementById('formSolicitudCodigo');
+        const correoError = document.getElementById('correoSolicitudError');
+        const codigoAlert = document.getElementById('codigoAlert');
+        const btnEnviarCodigo = document.getElementById('btnEnviarCodigo');
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        function mostrarAlerta(tipo, mensaje) {
+            if (!codigoAlert) return;
+            codigoAlert.classList.remove('d-none', 'alert-success', 'alert-danger');
+            codigoAlert.classList.add(tipo === 'success' ? 'alert-success' : 'alert-danger');
+            codigoAlert.textContent = mensaje;
+        }
+
+        if (btnSolicitarCodigo && modalCodigo) {
+            btnSolicitarCodigo.addEventListener('click', () => {
+                if (correoSolicitudInput && correoPrincipalInput) {
+                    correoSolicitudInput.value = correoPrincipalInput.value.trim();
+                    correoSolicitudInput.classList.remove('is-invalid');
+                    correoError.classList.add('d-none');
+                }
+                modalCodigo.show();
+            });
+        }
+
+        if (formSolicitudCodigo && correoSolicitudInput) {
+            formSolicitudCodigo.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                const correo = correoSolicitudInput.value.trim();
+                if (!emailRegex.test(correo)) {
+                    correoSolicitudInput.classList.add('is-invalid');
+                    correoError.classList.remove('d-none');
+                    return;
+                }
+
+                correoSolicitudInput.classList.remove('is-invalid');
+                correoError.classList.add('d-none');
+
+                if (btnEnviarCodigo) {
+                    btnEnviarCodigo.disabled = true;
+                    btnEnviarCodigo.innerText = 'Enviando...';
+                }
+
+                fetch('/recuperar-contrasena/codigo', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ correo: correo })
+                })
+                .then(async response => {
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                        throw new Error(data.error || 'No se pudo enviar el código.');
+                    }
+                    return data;
+                })
+                .then(data => {
+                    mostrarAlerta('success', data.mensaje || 'Código enviado correctamente.');
+                    if (correoPrincipalInput) {
+                        correoPrincipalInput.value = correo;
+                    }
+                    if (correoSolicitudInput && correoError) {
+                        correoSolicitudInput.classList.remove('is-invalid');
+                        correoError.classList.add('d-none');
+                    }
+                    modalCodigo.hide();
+                })
+                .catch(error => {
+                    if (correoSolicitudInput) {
+                        correoSolicitudInput.classList.add('is-invalid');
+                        correoError.textContent = error.message || 'No se pudo enviar el código. Intenta más tarde.';
+                        correoError.classList.remove('d-none');
+                    } else {
+                        mostrarAlerta('error', error.message || 'No se pudo enviar el código. Intenta más tarde.');
+                    }
+                })
+                .finally(() => {
+                    if (btnEnviarCodigo) {
+                        btnEnviarCodigo.disabled = false;
+                        btnEnviarCodigo.innerText = 'Enviar';
+                    }
+                });
+            });
+
+            correoSolicitudInput.addEventListener('input', () => {
+                if (emailRegex.test(correoSolicitudInput.value.trim())) {
+                    correoSolicitudInput.classList.remove('is-invalid');
+                    correoError.classList.add('d-none');
+                }
+            });
+        }
+    })();
+</script>
+</body>
+</html>

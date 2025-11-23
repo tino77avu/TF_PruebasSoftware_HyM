@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Evento - AyM Designers</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <!-- Override adicional para footer -->
+    <style>
+        footer, .footer, .footer-gradient {
+            background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+            color: #fff !important;
+            document.getElementById('totalDescuento').value = `- S/ ${totalDescuento.toFixed(2)}`;
+        }
+        footer *, .footer *, .footer-gradient * {
+            color: #fff !important;
+        }
+        
+        .product-table {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .quantity-input {
+            width: 60px;
+        }
+        
+        .help-icon {
+            cursor: help;
+            color: #6c757d;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 15px 0;
+            margin-bottom: 15px;
+        }
+        
+        .hero-section h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        .hero-section p {
+            font-size: 0.9rem;
+            margin-bottom: 0 !important;
+        }
+        
+        .card-title {
+            font-size: 1rem;
+            margin-bottom: 0.75rem !important;
+        }
+        
+        .card-body {
+            padding: 1rem !important;
+        }
+        
+        .form-label {
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .form-control, .form-select {
+            font-size: 0.875rem;
+            padding: 0.375rem 0.75rem;
+        }
+        
+        .row {
+            margin-bottom: 0.75rem !important;
+        }
+        
+        .mb-4 {
+            margin-bottom: 1rem !important;
+        }
+        
+        .mt-4 {
+            margin-top: 1rem !important;
+        }
+        
+        /* Estilos para la tabla de productos */
+        #grilla-productos tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        #grilla-productos td {
+            vertical-align: middle;
+            padding: 6px 4px;
+            font-size: 0.85rem;
+        }
+        
+        #grilla-productos th {
+            padding: 8px 4px;
+            font-size: 0.85rem;
+        }
+        
+        #grilla-productos .badge {
+            font-size: 0.8em;
+            padding: 3px 6px;
+        }
+        
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .table {
+            margin-bottom: 0.5rem;
+        }
+        
+        .alert {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .form-label.small {
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .card-body.py-2 {
+            padding-top: 0.5rem !important;
+            padding-bottom: 0.5rem !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container text-center">
+            <h1 class="fw-bold">Registro de Evento</h1>
+            <p>Crea y gestiona tus eventos con nuestros productos y servicios especializados</p>
+        </div>
+    </section>
+
+    <main class="container-fluid py-2">
+        <!-- Mensajes de error y éxito -->
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+        <div th:if="${msg}" id="mensajeExito" class="alert alert-success" th:text="${msg}"></div>
+        
+        <!-- Debug: Valores flash attributes (oculto) -->
+        <div style="display:none;" id="debug-flash-attributes">
+            <span id="debug-mostrarPago" th:text="${mostrarPago}"></span>
+            <span id="debug-reservaID" th:text="${reservaID}"></span>
+            <span id="debug-montoTotal" th:text="${montoTotal}"></span>
+            <span id="debug-cliente" th:text="${cliente}"></span>
+            <span id="debug-fechaEntrega" th:text="${fechaEntrega}"></span>
+            <span id="debug-horaEntrega" th:text="${horaEntrega}"></span>
+            <span id="debug-lugar" th:text="${lugar}"></span>
+        </div>
+        
+        <!-- Modal de Pasarela de Pago -->
+        <div class="modal fade" id="modalPasarelaPago" tabindex="-1" aria-labelledby="modalPasarelaPagoLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content border-0 shadow-lg">
+                    <div class="modal-header text-white" style="background: linear-gradient(90deg, #ff69b4, #ffcc33);">
+                        <h5 class="modal-title" id="modalPasarelaPagoLabel">
+                            <i class="fas fa-credit-card me-2"></i>Pasarela de Pago
+                        </h5>
+                    </div>
+                    <div class="modal-body p-3">
+                        <!-- Información del Evento - Compacta -->
+                        <div class="card mb-3" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);">
+                            <div class="card-body p-2">
+                                <div class="row g-2 small">
+                                    <div class="col-6">
+                                        <strong><i class="fas fa-user me-1"></i>Cliente:</strong>
+                                        <div id="pagoCliente" class="text-truncate">-</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong><i class="fas fa-map-marker-alt me-1"></i>Lugar:</strong>
+                                        <div id="pagoLugar" class="text-truncate">-</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong><i class="fas fa-calendar me-1"></i>Fecha:</strong>
+                                        <div id="pagoFechaEntrega">-</div>
+                                    </div>
+                                    <div class="col-6">
+                                        <strong><i class="fas fa-clock me-1"></i>Hora:</strong>
+                                        <div id="pagoHoraEntrega">-</div>
+                                    </div>
+                                    <div class="col-12 border-top pt-2 mt-1">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <strong><i class="fas fa-money-bill-wave me-1"></i>Total:</strong>
+                                            <span class="fs-5 text-success fw-bold" id="pagoTotal">S/ 0.00</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <form id="formPago" class="needs-validation" novalidate>
+                            <input type="hidden" id="pagoReservaID" name="reservaID">
+                            
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label for="pagoMonto" class="form-label small fw-bold mb-1">Monto a Pagar *</label>
+                                    <div class="input-group input-group-sm">
+                                        <span class="input-group-text">S/</span>
+                                        <input type="number" class="form-control" id="pagoMonto" name="monto" step="0.01" min="0.01" required readonly>
+                                    </div>
+                                    <div class="invalid-feedback small">
+                                        Por favor ingrese un monto válido.
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <label for="pagoMedioPago" class="form-label small fw-bold mb-1">Medio de Pago *</label>
+                                    <select class="form-select form-select-sm" id="pagoMedioPago" name="medioPago" required>
+                                        <option value="">Seleccione...</option>
+                                        <option value="EFECTIVO">Efectivo</option>
+                                        <option value="TRANSFERENCIA">Transferencia</option>
+                                        <option value="TARJETA">Tarjeta</option>
+                                        <option value="YAPE">Yape</option>
+                                        <option value="PLIN">Plin</option>
+                                        <option value="DEPOSITO">Depósito</option>
+                                        <option value="OTRO">Otro</option>
+                                    </select>
+                                    <div class="invalid-feedback small">
+                                        Por favor seleccione un medio de pago.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-2 mb-2">
+                                <div class="col-12">
+                                    <label for="pagoReferencia" class="form-label small mb-1">Referencia (Opcional)</label>
+                                    <input type="text" class="form-control form-control-sm" id="pagoReferencia" name="referencia" maxlength="100" placeholder="Número de operación, código, etc.">
+                                </div>
+                            </div>
+                            
+                            <div class="row g-2 mb-2">
+                                <div class="col-12">
+                                    <label for="pagoObservacion" class="form-label small mb-1">Observación (Opcional)</label>
+                                    <textarea class="form-control form-control-sm" id="pagoObservacion" name="observacion" rows="2" maxlength="255" placeholder="Notas adicionales"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div id="pagoMensaje" class="alert d-none small mb-0" role="alert"></div>
+                        </form>
+                    </div>
+                    <div class="modal-footer p-2" style="background: #f8f9fa;">
+                        <button type="button" class="btn btn-secondary btn-sm" id="btnCancelarPago">
+                            <i class="fas fa-times me-1"></i>Cancelar
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" id="btnConfirmarPago">
+                            <i class="fas fa-check me-1"></i>Pagar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <form id="formRegistroEvento" th:action="@{/registro-evento}" method="post" class="needs-validation" novalidate>
+        <!-- Información General -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-info-circle me-2"></i>Información General</h5>
+                        <div class="row g-2">
+                            <!-- Cliente -->
+                            <div class="col-md-3">
+                                <label for="cliente" class="form-label">Cliente *</label>
+                                <select class="form-select" id="cliente" name="cliente" 
+                                        th:disabled="${esCliente == true}"
+                                        th:required="${esCliente != true}"
+                                        required>
+                                    <option value="">Selecciona un cliente</option>
+                                    <option th:each="cliente : ${clientes}" 
+                                            th:value="${cliente}" 
+                                            th:text="${cliente}"
+                                            th:selected="${(cliente == clienteSeleccionado) or (cliente == cliente)}">Cliente</option>
+                                </select>
+                                <!-- Campo oculto para enviar el valor cuando está deshabilitado -->
+                                <input type="hidden" id="clienteHidden" name="cliente" 
+                                       th:if="${esCliente == true and clienteSeleccionado != null}"
+                                       th:value="${clienteSeleccionado}">
+                                <div class="invalid-feedback">
+                                    Por favor seleccione un cliente.
+                                </div>
+                            </div>
+                            <!-- Contacto -->
+                            <div class="col-md-3">
+                                <label for="contacto" class="form-label">Contacto *</label>
+                                <input type="text" class="form-control" id="contacto" name="contacto" placeholder="Nombre de contacto" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingrese el nombre de contacto.
+                                </div>
+                            </div>
+                            <!-- Teléfono de Contacto -->
+                            <div class="col-md-3">
+                                <label for="telefonoContacto" class="form-label">Teléfono de Contacto *</label>
+                                <input type="text" class="form-control" id="telefonoContacto" name="telefonoContacto" placeholder="987654321" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingrese el teléfono de contacto.
+                                </div>
+                            </div>
+                            <!-- Lugar -->
+                            <div class="col-md-6">
+                                <label for="lugar" class="form-label">Lugar *</label>
+                                <input type="text" class="form-control" id="lugar" name="lugar" placeholder="Lugar del evento" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingrese el lugar del evento.
+                                </div>
+                            </div>
+                            <!-- Observaciones -->
+                            <div class="col-md-6">
+                                <label for="observaciones" class="form-label">Observaciones</label>
+                                <textarea class="form-control" id="observaciones" name="observaciones" rows="2" placeholder="Observaciones adicionales"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fechas y Horas -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-calendar-alt me-2"></i>Fechas y Horarios</h5>
+                        <div class="row g-2">
+                            <!-- Fecha de Envío -->
+                            <div class="col-md-3">
+                                <label for="fechaEnvio" class="form-label">Fecha de Envío *</label>
+                                <input type="date" class="form-control" id="fechaEnvio" name="fechaEnvio" required>
+                                <div class="invalid-feedback">
+                                    Por favor seleccione la fecha de envío. La fecha debe ser mayor a la fecha de hoy.
+                                </div>
+                            </div>
+                            <!-- Hora de Envío -->
+                            <div class="col-md-3">
+                                <label for="horaEnvio" class="form-label">Hora de Envío *</label>
+                                <input type="time" class="form-control" id="horaEnvio" name="horaEnvio" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingrese la hora de envío.
+                                </div>
+                            </div>
+                            <!-- Fecha de Recojo -->
+                            <div class="col-md-3">
+                                <label for="fechaRecojo" class="form-label">Fecha de Recojo *</label>
+                                <input type="date" class="form-control" id="fechaRecojo" name="fechaRecojo" required>
+                                <div class="invalid-feedback">
+                                    Por favor seleccione la fecha de recojo. La fecha debe ser mayor a la fecha de envío.
+                                </div>
+                            </div>
+                            <!-- Hora de Recojo -->
+                            <div class="col-md-3">
+                                <label for="horaRecojo" class="form-label">Hora de Recojo *</label>
+                                <input type="time" class="form-control" id="horaRecojo" name="horaRecojo" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingrese la hora de recojo.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos y Servicios -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-boxes me-2"></i>Productos y Servicios</h5>
+                        
+                        <!-- Contenedor para productos dinámicos -->
+                        <div id="productos-container" class="mb-2">
+                            <!-- Producto 1 -->
+                            <div class="card mb-2 producto-item" data-producto-index="1">
+                                <div class="card-body py-2">
+                                    <div class="row g-2 align-items-end">
+                                        <div class="col-md-5">
+                                            <label class="form-label small mb-1">Producto:</label>
+                                            <select class="form-select form-select-sm producto-select" name="producto_1" onchange="cargarPrecioProducto(this, 1)">
+                                                <option value="">Selecciona un producto</option>
+                                                <option th:each="producto : ${productos}" 
+                                                        th:value="${producto}" 
+                                                        th:text="${producto}">Producto</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small mb-1">Cantidad:</label>
+                                            <input type="number" class="form-control form-control-sm cantidad-input" name="cantidad_1" min="1" value="1" onchange="calcularSubtotal(1)">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small mb-1">Precio:</label>
+                                            <input type="text" class="form-control form-control-sm precio-display" readonly value="S/ 0.00">
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label class="form-label small mb-1">Subtotal:</label>
+                                            <input type="text" class="form-control form-control-sm subtotal-display" readonly value="S/ 0.00">
+                                        </div>
+                                        <div class="col-md-1">
+                                            <label class="form-label small mb-1">&nbsp;</label>
+                                            <button type="button" class="btn btn-success btn-sm w-100" onclick="agregarProducto()" title="Agregar a la grilla">
+                                                <i class="fas fa-plus"></i> Agregar
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Grilla de productos seleccionados -->
+                        <div class="mt-2">
+                            <h6 class="fw-bold mb-2" style="font-size: 0.95rem;">Productos Seleccionados</h6>
+                            <div class="table-responsive">
+                                <table class="table table-hover table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th class="text-center">Cantidad</th>
+                                            <th class="text-center">Precio Unit.</th>
+                                            <th class="text-center">Total</th>
+                                            <th class="text-center">Descuento</th>
+                                            <th class="text-center">Subtotal</th>
+                                            <th class="text-center">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="grilla-productos">
+                                        <!-- Los productos seleccionados aparecerán aquí -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section - Action Buttons and Total -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <!-- Action Buttons -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success btn-sm px-3">
+                                    <i class="fas fa-check me-1"></i>Confirmar Reserva
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm px-3" onclick="history.back()">
+                                    <i class="fas fa-arrow-left me-1"></i>Regresar
+                                </button>
+                            </div>
+                            
+                            <!-- Total -->
+                            <div class="d-flex align-items-center flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-1">
+                                    <label for="totalDescuento" class="form-label fw-bold mb-0 small">Descuento:</label>
+                                    <input type="text" class="form-control form-control-sm text-end" id="totalDescuento" value="- S/ 0.00" readonly style="width: 120px;">
+                                </div>
+                                <div class="d-flex align-items-center gap-1">
+                                    <label for="total" class="form-label fw-bold mb-0 small">Total:</label>
+                                    <input type="text" class="form-control form-control-sm text-end fw-bold" id="total" value="S/ 0.00" readonly style="width: 120px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </form>
+    </main>
+
+    <!-- Footer -->
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script th:inline="javascript">
+        // Variables globales
+        let productoIndex = 1;
+        let productosSeleccionados = []; // Array para almacenar productos seleccionados
+        
+        // Pasar valores desde Thymeleaf usando atributos data
+        // Leer desde elementos HTML para evitar problemas con Thymeleaf inline
+        function obtenerValoresFlashAttributes() {
+            const debugMostrarPago = document.getElementById('debug-mostrarPago');
+            const debugReservaID = document.getElementById('debug-reservaID');
+            const debugMontoTotal = document.getElementById('debug-montoTotal');
+            const debugCliente = document.getElementById('debug-cliente');
+            const debugFechaEntrega = document.getElementById('debug-fechaEntrega');
+            const debugHoraEntrega = document.getElementById('debug-horaEntrega');
+            const debugLugar = document.getElementById('debug-lugar');
+            
+            const mostrarPago = debugMostrarPago ? (debugMostrarPago.textContent.trim() === 'true') : false;
+            const reservaID = debugReservaID && debugReservaID.textContent.trim() ? parseInt(debugReservaID.textContent.trim()) : null;
+            const montoTotal = debugMontoTotal && debugMontoTotal.textContent.trim() ? parseFloat(debugMontoTotal.textContent.trim()) : null;
+            const cliente = debugCliente && debugCliente.textContent.trim() ? debugCliente.textContent.trim() : null;
+            const fechaEntrega = debugFechaEntrega && debugFechaEntrega.textContent.trim() ? debugFechaEntrega.textContent.trim() : null;
+            const horaEntrega = debugHoraEntrega && debugHoraEntrega.textContent.trim() ? debugHoraEntrega.textContent.trim() : null;
+            const lugar = debugLugar && debugLugar.textContent.trim() ? debugLugar.textContent.trim() : null;
+            
+            return { mostrarPago, reservaID, montoTotal, cliente, fechaEntrega, horaEntrega, lugar };
+        }
+        
+        // También intentar leer directamente desde Thymeleaf como fallback
+        const mostrarPagoValue = /*[[${mostrarPago}]]*/ false;
+        const reservaIDValue = /*[[${reservaID}]]*/ null;
+        const montoTotalValue = /*[[${montoTotal}]]*/ null;
+        const clienteValue = /*[[${cliente}]]*/ null;
+        const fechaEntregaValue = /*[[${fechaEntrega}]]*/ null;
+        const horaEntregaValue = /*[[${horaEntrega}]]*/ null;
+        const lugarValue = /*[[${lugar}]]*/ null;
+        
+        // Función para mostrar modal de pago (debe estar definida antes de usarse)
+        function mostrarModalPago(reservaID, montoTotal, cliente, fechaEntrega, horaEntrega, lugar) {
+            // Esperar a que Bootstrap esté disponible y el DOM esté listo
+            function waitForBootstrap(callback) {
+                if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    callback();
+                } else {
+                    setTimeout(() => waitForBootstrap(callback), 50);
+                }
+            }
+            
+            waitForBootstrap(function() {
+                const modalElement = document.getElementById('modalPasarelaPago');
+                if (!modalElement) {
+                    return;
+                }
+                
+                try {
+                    const modal = new bootstrap.Modal(modalElement, {
+                        backdrop: 'static',
+                        keyboard: false
+                    });
+                    
+                    // Establecer valores en los campos del formulario
+                    const pagoReservaID = document.getElementById('pagoReservaID');
+                    const pagoMonto = document.getElementById('pagoMonto');
+                    
+                    if (pagoReservaID) {
+                        pagoReservaID.value = reservaID;
+                    }
+                    if (pagoMonto) {
+                        // Convertir BigDecimal a número si es necesario
+                        let monto = montoTotal;
+                        if (typeof montoTotal === 'string') {
+                            monto = parseFloat(montoTotal);
+                        } else if (montoTotal && typeof montoTotal === 'object' && montoTotal.toString) {
+                            monto = parseFloat(montoTotal.toString());
+                        }
+                        pagoMonto.value = monto.toFixed(2);
+                    }
+                    
+                    // Establecer información del evento
+                    const pagoCliente = document.getElementById('pagoCliente');
+                    const pagoLugar = document.getElementById('pagoLugar');
+                    const pagoFechaEntrega = document.getElementById('pagoFechaEntrega');
+                    const pagoHoraEntrega = document.getElementById('pagoHoraEntrega');
+                    const pagoTotal = document.getElementById('pagoTotal');
+                    
+                    if (pagoCliente) {
+                        pagoCliente.textContent = cliente || '-';
+                    }
+                    if (pagoLugar) {
+                        pagoLugar.textContent = lugar || '-';
+                    }
+                    if (pagoFechaEntrega) {
+                        pagoFechaEntrega.textContent = fechaEntrega || '-';
+                    }
+                    if (pagoHoraEntrega) {
+                        pagoHoraEntrega.textContent = horaEntrega || '-';
+                    }
+                    if (pagoTotal) {
+                        let monto = montoTotal;
+                        if (typeof montoTotal === 'string') {
+                            monto = parseFloat(montoTotal);
+                        } else if (montoTotal && typeof montoTotal === 'object' && montoTotal.toString) {
+                            monto = parseFloat(montoTotal.toString());
+                        }
+                        pagoTotal.textContent = 'S/ ' + monto.toFixed(2);
+                    }
+                    
+                    modal.show();
+                } catch (error) {
+                    // Error al mostrar modal
+                }
+            });
+        }
+        
+        // Inicializar la grilla al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Si el usuario es CLIENTE, seleccionar automáticamente su nombre en el combo
+            const esCliente = /*[[${esCliente}]]*/ false;
+            const clienteSeleccionado = /*[[${clienteSeleccionado}]]*/ null;
+            const selectCliente = document.getElementById('cliente');
+            
+            if (esCliente && clienteSeleccionado && selectCliente) {
+                // Buscar la opción que coincida con el nombre del cliente
+                const opciones = selectCliente.options;
+                for (let i = 0; i < opciones.length; i++) {
+                    if (opciones[i].value === clienteSeleccionado) {
+                        selectCliente.selectedIndex = i;
+                        break;
+                    }
+                }
+                // Asegurar que el select esté deshabilitado
+                selectCliente.disabled = true;
+                
+                // Asegurar que el campo oculto tenga el valor correcto
+                const clienteHidden = document.getElementById('clienteHidden');
+                if (clienteHidden) {
+                    clienteHidden.value = clienteSeleccionado;
+                }
+            }
+            
+            
+            // Ocultar mensaje de éxito después de 1.5 segundos
+            const mensajeExito = document.getElementById('mensajeExito');
+            if (mensajeExito) {
+                setTimeout(function() {
+                    mensajeExito.style.transition = 'opacity 0.5s ease-out';
+                    mensajeExito.style.opacity = '0';
+                    setTimeout(function() {
+                        mensajeExito.remove();
+                    }, 500);
+                }, 1500);
+            }
+            
+            // Intentar leer valores desde elementos HTML primero (más confiable)
+            const valoresFlash = obtenerValoresFlashAttributes();
+            
+            // Usar valores de Thymeleaf como fallback
+            const mostrarPago = valoresFlash.mostrarPago || mostrarPagoValue;
+            const reservaID = valoresFlash.reservaID || reservaIDValue;
+            const montoTotal = valoresFlash.montoTotal || montoTotalValue;
+            const cliente = valoresFlash.cliente || clienteValue;
+            const fechaEntrega = valoresFlash.fechaEntrega || fechaEntregaValue;
+            const horaEntrega = valoresFlash.horaEntrega || horaEntregaValue;
+            const lugar = valoresFlash.lugar || lugarValue;
+            
+            // Si se debe mostrar el modal de pago, NO limpiar ni cargar nada
+            if (mostrarPago === true && reservaID != null && montoTotal != null && montoTotal > 0) {
+                // Limpiar la grilla pero NO cargar productos desde localStorage
+                productosSeleccionados = [];
+                renderizarGrilla();
+                
+                // Esperar a que Bootstrap esté completamente cargado y el DOM esté listo
+                setTimeout(function() {
+                    mostrarModalPago(reservaID, montoTotal, cliente, fechaEntrega, horaEntrega, lugar);
+                }, 1000);
+            } else {
+                // Si NO se debe mostrar el modal, inicializar normalmente
+                renderizarGrilla();
+                
+                // Limpiar eventoProductos si hay mensaje de éxito
+                const msgAlert = document.querySelector('.alert-success');
+                if (msgAlert && msgAlert.textContent.trim()) {
+                    localStorage.removeItem('eventoProductos');
+                }
+                
+                // Cargar productos desde localStorage
+                const eventoProductos = localStorage.getItem('eventoProductos');
+                if (eventoProductos) {
+                    try {
+                        const productos = JSON.parse(eventoProductos);
+                        if (Array.isArray(productos) && productos.length) {
+                            productosSeleccionados = productos.map(item => {
+                                const cantidad = Number(item.cantidad || 0);
+                                const precioOriginal = Number(item.precioOriginal != null ? item.precioOriginal : item.precio || 0);
+                                const subtotal = precioOriginal * cantidad;
+                                const descuentoTotal = Number(item.descuentoUnitario || 0) * cantidad;
+
+                                return {
+                                    index: Date.now() + Math.random(),
+                                    nombre: item.nombre || 'Producto',
+                                    cantidad: cantidad,
+                                    precio: precioOriginal,
+                                    subtotal: subtotal,
+                                    descuento: Math.min(descuentoTotal, subtotal)
+                                };
+                            }).filter(item => item.cantidad > 0 && item.precio > 0);
+                            renderizarGrilla();
+                            calcularTotal();
+                            localStorage.removeItem('eventoProductos');
+                        }
+                    } catch (error) {
+                        // Error al cargar productos desde localStorage
+                    }
+                }
+            }
+        });
+        
+        // Función para cargar precio del producto
+        function cargarPrecioProducto(selectElement, index) {
+            const nombreProducto = selectElement.value;
+            const productoItem = selectElement.closest('.producto-item');
+            const precioDisplay = productoItem.querySelector('.precio-display');
+            const cantidadInput = productoItem.querySelector('.cantidad-input');
+            
+            if (nombreProducto) {
+                // Hacer petición AJAX para obtener precio
+                fetch(`/api/producto-precio?nombreProducto=${encodeURIComponent(nombreProducto)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.encontrado) {
+                            precioDisplay.value = `S/ ${data.precio.toFixed(2)}`;
+                            precioDisplay.setAttribute('data-precio', data.precio);
+                            cantidadInput.setAttribute('max', data.stock);
+                            calcularSubtotal(index);
+                        } else {
+                            precioDisplay.value = 'S/ 0.00';
+                            precioDisplay.setAttribute('data-precio', '0');
+                        }
+                    })
+                    .catch(error => {
+                        precioDisplay.value = 'S/ 0.00';
+                    });
+            } else {
+                precioDisplay.value = 'S/ 0.00';
+                precioDisplay.setAttribute('data-precio', '0');
+            }
+        }
+        
+        // Función para calcular subtotal de un producto
+        function calcularSubtotal(index) {
+            const productoItem = document.querySelector(`[data-producto-index="${index}"]`);
+            const cantidadInput = productoItem.querySelector('.cantidad-input');
+            const precioDisplay = productoItem.querySelector('.precio-display');
+            const subtotalDisplay = productoItem.querySelector('.subtotal-display');
+            
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            const precio = parseFloat(precioDisplay.getAttribute('data-precio')) || 0;
+            const subtotal = cantidad * precio;
+            
+            subtotalDisplay.value = `S/ ${subtotal.toFixed(2)}`;
+            
+            calcularTotal();
+        }
+        
+        // Función para calcular el total general
+        function calcularTotal() {
+            let total = 0;
+            let totalDescuento = 0;
+            
+            // Calcular total basado en la grilla de productos seleccionados
+            productosSeleccionados.forEach(producto => {
+                const subtotal = producto.subtotal || 0;
+                const descuento = producto.descuento || 0;
+                total += Math.max(subtotal - descuento, 0);
+                totalDescuento += descuento;
+            });
+            
+            document.getElementById('total').value = `S/ ${total.toFixed(2)}`;
+            const totalDescuentoInput = document.getElementById('totalDescuento');
+            if (totalDescuentoInput) {
+                totalDescuentoInput.value = `- S/ ${totalDescuento.toFixed(2)}`;
+            }
+        }
+
+        // Función para agregar producto a la grilla
+        function agregarProducto() {
+            // Buscar el primer producto con datos válidos
+            const productoItem = document.querySelector('.producto-item');
+            if (!productoItem) {
+                alert('No hay productos para agregar. Primero selecciona un producto.');
+                return;
+            }
+            
+            const productoSelect = productoItem.querySelector('.producto-select');
+            const cantidadInput = productoItem.querySelector('.cantidad-input');
+            const precioDisplay = productoItem.querySelector('.precio-display');
+            const subtotalDisplay = productoItem.querySelector('.subtotal-display');
+            
+            const nombreProducto = productoSelect.value;
+            const cantidad = parseInt(cantidadInput.value) || 0;
+            const precio = parseFloat(precioDisplay.getAttribute('data-precio')) || 0;
+            const subtotal = parseFloat(subtotalDisplay.value.replace('S/ ', '')) || 0;
+            
+            // Validar que el producto esté seleccionado
+            if (!nombreProducto) {
+                alert('Por favor selecciona un producto.');
+                return;
+            }
+            
+            // Validar que la cantidad sea mayor a 0
+            if (cantidad <= 0) {
+                alert('La cantidad debe ser mayor a 0.');
+                return;
+            }
+            
+            // Validar que el precio sea mayor a 0
+            if (precio <= 0) {
+                alert('Por favor selecciona un producto válido.');
+                return;
+            }
+            
+            // Agregar a la grilla
+            const nuevoProducto = {
+                index: Date.now(), // Usar timestamp como ID único
+                nombre: nombreProducto,
+                cantidad: cantidad,
+                precio: precio,
+                descuentoUnitario: 0,
+                subtotal: subtotal,
+                descuento: 0
+            };
+            
+            productosSeleccionados.push(nuevoProducto);
+            renderizarGrilla();
+            calcularTotal();
+            
+            // Limpiar el formulario de la fila que se usó (la misma que tiene los datos)
+            productoSelect.value = '';
+            cantidadInput.value = '1';
+            precioDisplay.value = 'S/ 0.00';
+            precioDisplay.setAttribute('data-precio', '0');
+            subtotalDisplay.value = 'S/ 0.00';
+            
+            // Remover clases de validación si existen
+            productoSelect.classList.remove('is-invalid');
+            cantidadInput.classList.remove('is-invalid');
+        }
+        
+        // Función para limpiar el formulario de producto
+        function limpiarFormularioProducto() {
+            const productoItem = document.querySelector('.producto-item');
+            if (productoItem) {
+                const select = productoItem.querySelector('.producto-select');
+                const cantidad = productoItem.querySelector('.cantidad-input');
+                const precio = productoItem.querySelector('.precio-display');
+                const subtotal = productoItem.querySelector('.subtotal-display');
+                
+                select.value = '';
+                cantidad.value = '1';
+                precio.value = 'S/ 0.00';
+                precio.setAttribute('data-precio', '0');
+                subtotal.value = 'S/ 0.00';
+            }
+        }
+        
+        // Función para agregar nueva fila de producto automáticamente después de agregar
+        function agregarNuevaFilaProducto() {
+            productoIndex++;
+            const container = document.getElementById('productos-container');
+            const nuevoProducto = `
+                <div class="card mb-2 producto-item" data-producto-index="${productoIndex}">
+                    <div class="card-body py-2">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-5">
+                                <label class="form-label small mb-1">Producto:</label>
+                                <select class="form-select form-select-sm producto-select" name="producto_${productoIndex}" onchange="cargarPrecioProducto(this, ${productoIndex})">
+                                    <option value="">Selecciona un producto</option>
+                                    <option th:each="producto : ${productos}" 
+                                            th:value="${producto}" 
+                                            th:text="${producto}">Producto</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small mb-1">Cantidad:</label>
+                                <input type="number" class="form-control form-control-sm cantidad-input" name="cantidad_${productoIndex}" min="1" value="1" onchange="calcularSubtotal(${productoIndex})">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small mb-1">Precio:</label>
+                                <input type="text" class="form-control form-control-sm precio-display" readonly value="S/ 0.00">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small mb-1">Subtotal:</label>
+                                <input type="text" class="form-control form-control-sm subtotal-display" readonly value="S/ 0.00">
+                            </div>
+                            <div class="col-md-1">
+                                <label class="form-label small mb-1">&nbsp;</label>
+                                <button type="button" class="btn btn-success btn-sm w-100" onclick="agregarProducto()" title="Agregar a la grilla">
+                                    <i class="fas fa-plus"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', nuevoProducto);
+        }
+        
+        // Función para eliminar producto
+        function eliminarProducto(index) {
+            const productoItem = document.querySelector(`[data-producto-index="${index}"]`);
+            if (productoItem) {
+                productoItem.remove();
+            }
+            
+            // Remover de la grilla
+            removerDeGrilla(index);
+            
+            calcularTotal();
+        }
+        
+        // Función para actualizar la grilla de productos
+        function actualizarGrillaProductos(index, nombreProducto, cantidad, precio, subtotal) {
+            if (!nombreProducto || cantidad <= 0) {
+                removerDeGrilla(index);
+                return;
+            }
+            
+            // Buscar si ya existe en la grilla
+            const productoExistente = productosSeleccionados.find(p => p.index === index);
+            
+            if (productoExistente) {
+                // Actualizar producto existente
+                productoExistente.nombre = nombreProducto;
+                productoExistente.cantidad = cantidad;
+                productoExistente.precio = precio;
+                productoExistente.subtotal = subtotal;
+                productoExistente.descuento = Math.min(productoExistente.descuento || 0, subtotal);
+            } else {
+                // Agregar nuevo producto
+                productosSeleccionados.push({
+                    index: index,
+                    nombre: nombreProducto,
+                    cantidad: cantidad,
+                    precio: precio,
+                    subtotal: subtotal,
+                    descuento: 0
+                });
+            }
+            
+            renderizarGrilla();
+            calcularTotal();
+        }
+        
+        // Función para remover producto de la grilla
+        function removerDeGrilla(index) {
+            productosSeleccionados = productosSeleccionados.filter(p => p.index !== index);
+            renderizarGrilla();
+            calcularTotal();
+        }
+        
+        // Función para renderizar la grilla
+        function renderizarGrilla() {
+            const grilla = document.getElementById('grilla-productos');
+            
+            if (productosSeleccionados.length === 0) {
+                grilla.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4"><i class="fas fa-shopping-cart fa-2x mb-2"></i><br>No hay productos seleccionados</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            productosSeleccionados.forEach((producto, index) => {
+                const subtotalLinea = producto.subtotal || 0;
+                const descuentoLinea = Math.min(producto.descuento || 0, subtotalLinea);
+                const netoLinea = Math.max(subtotalLinea - descuentoLinea, 0);
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-box me-2 text-primary"></i>
+                                <span class="fw-medium">${producto.nombre}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-info fs-6">${producto.cantidad}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="fw-bold">S/ ${producto.precio.toFixed(2)}</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="fw-semibold">S/ ${subtotalLinea.toFixed(2)}</span>
+                        </td>
+                        <td class="text-center">
+                            <input type="number"
+                                   class="form-control form-control-sm text-center mx-auto"
+                                   style="max-width: 110px;"
+                                   min="0"
+                                   step="0.01"
+                                   value="${descuentoLinea.toFixed(2)}"
+                                   oninput="actualizarDescuento(${producto.index}, this)">
+                        </td>
+                        <td class="text-center">
+                            <span class="fw-bold text-success d-block">S/ ${netoLinea.toFixed(2)}</span>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="eliminarDeGrilla(${producto.index})" title="Eliminar producto">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            grilla.innerHTML = html;
+        }
+        
+        // Función para eliminar producto de la grilla (botón X)
+        function eliminarDeGrilla(index) {
+            removerDeGrilla(index);
+        }
+
+        function actualizarDescuento(index, input) {
+            let valor = parseFloat(input.value);
+            if (isNaN(valor) || valor < 0) {
+                valor = 0;
+            }
+
+            const producto = productosSeleccionados.find(p => p.index === index);
+            if (!producto) {
+                return;
+            }
+
+            const maximo = producto.subtotal || 0;
+            if (valor > maximo) {
+                valor = maximo;
+            }
+
+            producto.descuento = valor;
+            renderizarGrilla();
+            calcularTotal();
+        }
+
+        // Validación del formulario antes del envío
+        (function() {
+            'use strict';
+            // Seleccionar el formulario principal por ID
+            const form = document.getElementById('formRegistroEvento');
+            if (!form) {
+                return;
+            }
+            
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                // Asegurar que el campo cliente se envíe si está deshabilitado
+                const selectCliente = document.getElementById('cliente');
+                const clienteHidden = document.getElementById('clienteHidden');
+                
+                if (selectCliente && selectCliente.disabled) {
+                    // Si el select está deshabilitado, asegurar que el campo oculto tenga el valor
+                    if (clienteHidden) {
+                        if (!clienteHidden.value && selectCliente.value) {
+                            clienteHidden.value = selectCliente.value;
+                        }
+                    } else {
+                        // Si no hay campo oculto, crear uno
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = 'cliente';
+                        hiddenInput.value = selectCliente.value;
+                        form.appendChild(hiddenInput);
+                    }
+                }
+                
+                // Validar que haya productos seleccionados
+                if (productosSeleccionados.length === 0) {
+                    // Mostrar mensaje de error para productos
+                    const productosContainer = document.getElementById('productos-container');
+                    if (productosContainer) {
+                        let errorDiv = document.getElementById('productos-error');
+                        if (!errorDiv) {
+                            errorDiv = document.createElement('div');
+                            errorDiv.id = 'productos-error';
+                            errorDiv.className = 'alert alert-danger mt-2';
+                            productosContainer.parentNode.insertBefore(errorDiv, productosContainer.nextSibling);
+                        }
+                        errorDiv.innerHTML = '<i class="fas fa-exclamation-circle me-2"></i>Por favor seleccione al menos un producto para la reserva.';
+                        errorDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                    return;
+                } else {
+                    // Ocultar mensaje de error de productos si existe
+                    const errorDiv = document.getElementById('productos-error');
+                    if (errorDiv) {
+                        errorDiv.remove();
+                    }
+                }
+                
+                // Validar campos del formulario HTML5
+                if (!form.checkValidity()) {
+                    form.classList.add('was-validated');
+                    // Enfocar el primer campo inválido
+                    const firstInvalid = form.querySelector(':invalid');
+                    if (firstInvalid) {
+                        firstInvalid.focus();
+                        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    return;
+                }
+                
+                // Validar fechas
+                const fechaEnvio = document.getElementById('fechaEnvio').value;
+                const fechaRecojo = document.getElementById('fechaRecojo').value;
+                const hoy = new Date();
+                hoy.setHours(0, 0, 0, 0);
+                const fechaEnvioDate = new Date(fechaEnvio);
+                const fechaRecojoDate = new Date(fechaRecojo);
+                
+                // Validar que la fecha de envío sea mayor a hoy
+                if (fechaEnvioDate <= hoy) {
+                    const fechaEnvioInput = document.getElementById('fechaEnvio');
+                    fechaEnvioInput.setCustomValidity('La fecha de envío debe ser mayor a la fecha de hoy.');
+                    fechaEnvioInput.classList.add('is-invalid');
+                    form.classList.add('was-validated');
+                    fechaEnvioInput.focus();
+                    fechaEnvioInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                } else {
+                    document.getElementById('fechaEnvio').setCustomValidity('');
+                    document.getElementById('fechaEnvio').classList.remove('is-invalid');
+                }
+                
+                // Validar que la fecha de recojo sea mayor a la fecha de envío
+                if (fechaRecojoDate <= fechaEnvioDate) {
+                    const fechaRecojoInput = document.getElementById('fechaRecojo');
+                    fechaRecojoInput.setCustomValidity('La fecha de recojo debe ser mayor a la fecha de envío.');
+                    fechaRecojoInput.classList.add('is-invalid');
+                    form.classList.add('was-validated');
+                    fechaRecojoInput.focus();
+                    fechaRecojoInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                } else {
+                    document.getElementById('fechaRecojo').setCustomValidity('');
+                    document.getElementById('fechaRecojo').classList.remove('is-invalid');
+                }
+                
+                // Preparar los datos de los productos para enviar
+                const productosData = productosSeleccionados.map(producto => ({
+                    nombre: producto.nombre,
+                    cantidad: producto.cantidad,
+                    precio: producto.precio,
+                    descuento: producto.descuento || 0
+                }));
+                
+                // Crear o actualizar un input hidden con los productos en JSON
+                let productosInput = document.getElementById('productosJsonInput');
+                if (!productosInput) {
+                    productosInput = document.createElement('input');
+                    productosInput.type = 'hidden';
+                    productosInput.id = 'productosJsonInput';
+                    productosInput.name = 'productosJson';
+                    form.appendChild(productosInput);
+                }
+                
+                productosInput.value = JSON.stringify(productosData);
+                
+                // Forzar que el input esté en el formulario (por si acaso)
+                if (productosInput.parentNode !== form) {
+                    form.appendChild(productosInput);
+                }
+                
+                // Verificar que el input esté en el formulario antes de enviar
+                const inputVerificacion = form.querySelector('input[name="productosJson"]');
+                if (!inputVerificacion || !inputVerificacion.value || inputVerificacion.value === '[]') {
+                    alert('Error: No hay productos para enviar. Por favor, agregue al menos un producto a la grilla.');
+                    return;
+                }
+                
+                // Verificar que productosData no esté vacío
+                if (!productosData || productosData.length === 0) {
+                    alert('Error: No hay productos para enviar. Por favor, agregue al menos un producto a la grilla.');
+                    return;
+                }
+                
+                form.submit();
+            }, false);
+            
+            // Botón cancelar pago
+            const btnCancelarPago = document.getElementById('btnCancelarPago');
+            if (btnCancelarPago) {
+                btnCancelarPago.addEventListener('click', function() {
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('modalPasarelaPago'));
+                    if (modal) {
+                        modal.hide();
+                    }
+                    // Limpiar el formulario
+                    document.getElementById('formPago').reset();
+                    const mensajeDiv = document.getElementById('pagoMensaje');
+                    if (mensajeDiv) {
+                        mensajeDiv.classList.add('d-none');
+                    }
+                });
+            }
+            
+            // Botón confirmar pago
+            const btnConfirmarPago = document.getElementById('btnConfirmarPago');
+            if (btnConfirmarPago) {
+                btnConfirmarPago.addEventListener('click', function() {
+                    const formPago = document.getElementById('formPago');
+                    const mensajeDiv = document.getElementById('pagoMensaje');
+                    
+                    // Validar formulario
+                    if (!formPago.checkValidity()) {
+                        formPago.classList.add('was-validated');
+                        return;
+                    }
+                    
+                    // Obtener datos del formulario
+                    const formData = new FormData(formPago);
+                    const data = {
+                        reservaID: formData.get('reservaID'),
+                        monto: formData.get('monto'),
+                        medioPago: formData.get('medioPago'),
+                        referencia: formData.get('referencia') || '',
+                        observacion: formData.get('observacion') || ''
+                    };
+                    
+                    // Deshabilitar botones durante el procesamiento
+                    const btnConfirmar = document.getElementById('btnConfirmarPago');
+                    const btnCancelar = document.getElementById('btnCancelarPago');
+                    btnConfirmar.disabled = true;
+                    btnCancelar.disabled = true;
+                    btnConfirmar.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Procesando...';
+                    
+                    // Enviar petición AJAX
+                    fetch('/api/procesar-pago', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams(data)
+                    })
+                    .then(response => response.json())
+                    .then(result => {
+                        if (result.exito) {
+                            mensajeDiv.className = 'alert alert-success';
+                            mensajeDiv.textContent = result.mensaje || 'Pago registrado exitosamente.';
+                            mensajeDiv.classList.remove('d-none');
+                            
+                            // Cerrar el modal después de 2 segundos y recargar la página
+                            setTimeout(() => {
+                                const modal = bootstrap.Modal.getInstance(document.getElementById('modalPasarelaPago'));
+                                if (modal) {
+                                    modal.hide();
+                                }
+                                // Recargar la página para limpiar los datos
+                                window.location.href = '/registro-evento';
+                            }, 2000);
+                        } else {
+                            mensajeDiv.className = 'alert alert-danger';
+                            mensajeDiv.textContent = result.mensaje || 'Error al procesar el pago.';
+                            mensajeDiv.classList.remove('d-none');
+                            
+                            // Rehabilitar botones
+                            btnConfirmar.disabled = false;
+                            btnCancelar.disabled = false;
+                            btnConfirmar.innerHTML = '<i class="fas fa-check me-2"></i>Pagar';
+                        }
+                    })
+                    .catch(error => {
+                        mensajeDiv.className = 'alert alert-danger';
+                        mensajeDiv.textContent = 'Error al procesar el pago. Por favor, intente nuevamente.';
+                        mensajeDiv.classList.remove('d-none');
+                        
+                        // Rehabilitar botones
+                        btnConfirmar.disabled = false;
+                        btnCancelar.disabled = false;
+                        btnConfirmar.innerHTML = '<i class="fas fa-check me-2"></i>Pagar';
+                    });
+                });
+            }
+            
+            // Validación en tiempo real de fechas
+            const fechaEnvioInput = document.getElementById('fechaEnvio');
+            const fechaRecojoInput = document.getElementById('fechaRecojo');
+            
+            if (fechaEnvioInput) {
+                fechaEnvioInput.addEventListener('change', function() {
+                    const fechaEnvio = new Date(this.value);
+                    const hoy = new Date();
+                    hoy.setHours(0, 0, 0, 0);
+                    
+                    if (fechaEnvio <= hoy) {
+                        this.setCustomValidity('La fecha de envío debe ser mayor a la fecha de hoy.');
+                        this.classList.add('is-invalid');
+                    } else {
+                        this.setCustomValidity('');
+                        this.classList.remove('is-invalid');
+                    }
+                    
+                    // Si hay fecha de recojo, validarla también
+                    if (fechaRecojoInput && fechaRecojoInput.value) {
+                        fechaRecojoInput.dispatchEvent(new Event('change'));
+                    }
+                });
+            }
+            
+            if (fechaRecojoInput) {
+                fechaRecojoInput.addEventListener('change', function() {
+                    const fechaRecojo = new Date(this.value);
+                    const fechaEnvio = fechaEnvioInput ? new Date(fechaEnvioInput.value) : null;
+                    
+                    if (fechaEnvio && fechaRecojo <= fechaEnvio) {
+                        this.setCustomValidity('La fecha de recojo debe ser mayor a la fecha de envío.');
+                        this.classList.add('is-invalid');
+                    } else {
+                        this.setCustomValidity('');
+                        this.classList.remove('is-invalid');
+                    }
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

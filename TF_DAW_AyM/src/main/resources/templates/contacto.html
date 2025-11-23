@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Contáctanos</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+    <!-- Estilos globales -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+
+    <!-- Ajustes específicos para optimizar el espaciado -->
+    <style>
+        .min-vh-75 {
+            min-height: 75vh;
+        }
+        .contacto-form {
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .contacto-form::-webkit-scrollbar {
+            width: 6px;
+        }
+        .contacto-form::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .contacto-form::-webkit-scrollbar-thumb {
+            background: #ff69b4;
+            border-radius: 10px;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, #ff69b4, #ffcc33);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Usa SIEMPRE el mismo navbar (fragmento) -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">Contáctanos</h1>
+        <p class="lead">Estamos aquí para ayudarte a crear el evento perfecto. ¡Ponte en contacto con nosotros!</p>
+    </div>
+</section>
+
+<!-- Contenido -->
+<main class="container d-flex justify-content-center align-items-center py-4">
+    <div class="row justify-content-center w-100">
+        <div class="col-12 col-xl-10">
+            <div class="card border-0 shadow-sm contacto-form">
+                <!-- Tira superior decorativa -->
+                <div style="height:10px;background:linear-gradient(90deg,#ff69b4,#ffcc33);
+                      border-top-left-radius:12px;border-top-right-radius:12px;"></div>
+
+                <div class="card-body p-4 p-md-4">
+                    <h1 class="display-6 fw-bold mb-3 mt-0">Contáctanos</h1>
+
+                    <div class="row g-4">
+                        <!-- Columna izquierda: datos -->
+                        <div class="col-lg-5">
+                            <p class="fs-6 mb-3">
+                                ¡Estamos encantados de conocerte! Escríbenos si tienes cualquier consulta,
+                                duda o quieres comunicarte con nosotros.
+                            </p>
+
+                            <div class="mt-3">
+                                <p class="mb-1 fw-semibold text-uppercase small">Dirección</p>
+                                <p>URB. San Diego - SMP, Lima, Perú</p>
+
+                                <p class="mb-1 fw-semibold text-uppercase small">Celular</p>
+                                <p>987 549 347</p>
+
+                                <p class="mb-1 fw-semibold text-uppercase small">Correo electrónico</p>
+                                <p>ventas.anydesigners@gmail.com</p>
+                            </div>
+                        </div>
+
+                        <!-- Columna derecha: formulario -->
+                        <div class="col-lg-7">
+                            <form th:action="@{/contacto}" method="post" class="needs-validation" novalidate
+                                  th:classappend="${errores != null ? ' was-validated' : ''}">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Nombre*</label>
+                                        <input type="text" class="form-control" name="nombre" required
+                                               th:value="${valores?.get('nombre')}"
+                                               th:classappend="${(errores != null and errores.containsKey('nombre')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('nombre')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('nombre')) ? errores.get('nombre') : 'Ingresa tu nombre completo.'}">
+                                            Ingresa tu nombre completo.
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Correo*</label>
+                                        <input type="email" class="form-control" name="correo" required
+                                               th:value="${valores?.get('correo')}"
+                                               th:classappend="${(errores != null and errores.containsKey('correo')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('correo')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('correo')) ? errores.get('correo') : 'Ingresa un correo electrónico válido.'}">
+                                            Ingresa un correo electrónico válido.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Teléfono</label>
+                                        <input type="tel" class="form-control" name="telefono"
+                                               inputmode="numeric" pattern="^[0-9]{6,15}$"
+                                               minlength="6" maxlength="15"
+                                               th:value="${valores?.get('telefono')}"
+                                               th:classappend="${(errores != null and errores.containsKey('telefono')) ? ' is-invalid' : ''}">
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('telefono')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('telefono')) ? errores.get('telefono') : 'Ingresa un número válido (6 a 15 dígitos).' }">
+                                            Ingresa un número válido (6 a 15 dígitos).
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">Motivo</label>
+                                        <select class="form-select" name="motivo"
+                                                th:classappend="${(errores != null and errores.containsKey('motivo')) ? ' is-invalid' : ''}">
+                                            <option value="" th:selected="${valores == null or valores.get('motivo') == null}">— Por favor, elige una opción —</option>
+                                            <option value="Consulta general" th:selected="${valores?.get('motivo') == 'Consulta general'}">Consulta general</option>
+                                            <option value="Solicitud de cotización" th:selected="${valores?.get('motivo') == 'Solicitud de cotización'}">Solicitud de cotización</option>
+                                            <option value="Soporte" th:selected="${valores?.get('motivo') == 'Soporte'}">Soporte</option>
+                                        </select>
+                                        <div class="invalid-feedback"
+                                             th:classappend="${(errores != null and errores.containsKey('motivo')) ? ' d-block' : ''}"
+                                             th:text="${(errores != null and errores.containsKey('motivo')) ? errores.get('motivo') : 'Selecciona un motivo.'}">
+                                            Selecciona un motivo.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Mensaje*</label>
+                                    <textarea class="form-control" rows="4" name="mensaje" required
+                                              th:text="${valores?.get('mensaje')}"
+                                              th:classappend="${(errores != null and errores.containsKey('mensaje')) ? ' is-invalid' : ''}"></textarea>
+                                    <div class="invalid-feedback"
+                                         th:classappend="${(errores != null and errores.containsKey('mensaje')) ? ' d-block' : ''}"
+                                         th:text="${(errores != null and errores.containsKey('mensaje')) ? errores.get('mensaje') : 'Cuéntanos en detalle cómo podemos ayudarte.'}">
+                                        Cuéntanos en detalle cómo podemos ayudarte.
+                                    </div>
+                                </div>
+
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-warning px-5">Enviar</button>
+                                </div>
+                            </form>
+
+                            <!-- Mensajes flash -->
+                            <div th:if="${ok}" class="alert alert-success mt-3" th:text="${ok}"></div>
+                            <div th:if="${error}" class="alert alert-danger mt-3" th:text="${error}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tira inferior decorativa -->
+                <div style="height:10px;background:linear-gradient(90deg,#ffcc33,#ff69b4);
+                      border-bottom-left-radius:12px;border-bottom-right-radius:12px;"></div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- FOOTER (fragmento) -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        'use strict';
+        var correoInput = document.querySelector('input[name="correo"]');
+        var telefonoInput = document.querySelector('input[name="telefono"]');
+        var formulario = document.querySelector('.needs-validation');
+
+        if (correoInput) {
+            correoInput.addEventListener('input', function () {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(this.value)) {
+                    this.setCustomValidity('Ingresa un correo electrónico válido');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        if (telefonoInput) {
+            telefonoInput.addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                if (this.value && (this.value.length < 6 || this.value.length > 15)) {
+                    this.setCustomValidity('El teléfono debe tener entre 6 y 15 dígitos.');
+                } else {
+                    this.setCustomValidity('');
+                }
+            });
+        }
+
+        if (formulario) {
+            formulario.addEventListener('submit', function (event) {
+                if (!formulario.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                formulario.classList.add('was-validated');
+            }, false);
+        }
+    })();
+</script>
+</body>
+</html>

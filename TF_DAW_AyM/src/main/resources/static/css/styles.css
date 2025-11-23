@@ -1,0 +1,228 @@
+/* ===== Reset global ===== */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* ===== Fondo general (gradiente radial suave) ===== */
+body {
+    background: #EEAECA;
+    background: radial-gradient(circle, rgba(238,174,202,1) 0%, rgba(148,187,233,1) 100%);
+    font-family: 'Segoe UI', sans-serif;
+    color: #333;
+    min-height: 100vh;
+}
+
+/* ===== Texto con gradiente ===== */
+.text-gradient {
+    background: linear-gradient(90deg, #ff4081, #ffb300);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* ===== Navbar ===== */
+.navbar-brand { font-weight: 700; }
+.navbar.sticky-top { position: sticky; top: 0; z-index: 1030; }
+
+/* ===== Secciones y animaciones ===== */
+section { animation: fadeIn 1s ease-in-out; }
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ======== Elementos generales ======== */
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #ffe4ec;
+    background-color: transparent;
+}
+.rounded-circle {
+    border: 4px solid #ff80aa;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+h2 { letter-spacing: 1px; }
+
+/* ================================================================== */
+/* ===========================  FOOTER  ============================== */
+/* ================================================================== */
+
+/* Base común para pie oscuro (si algún día lo usas) */
+.footer-dark {
+    color: #f5f5f5 !important;
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+}
+.footer-dark h5,
+.footer-dark .text-light,
+.footer-dark .text-light-emphasis,
+.footer-dark small,
+.footer-dark p,
+.footer-dark li,
+.footer-dark a { color: #f5f5f5 !important; }
+.footer-dark a:hover { opacity: .85; color: #fff !important; text-decoration: underline; }
+.footer-dark hr { border-color: rgba(255,255,255,.25); }
+
+/* Iconos/btn sociales (base) */
+.icon-circle {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: #b9935a; color: #111;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+.social-btn-img {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    transition: transform .15s ease, filter .15s ease;
+}
+.social-btn-img img { 
+    width: 24px; 
+    height: 24px; 
+    filter: brightness(0) invert(1); /* Hace los iconos blancos */
+}
+.social-btn-img:hover { 
+    transform: translateY(-2px); 
+    filter: brightness(1.15); 
+}
+.li-ico { 
+    filter: brightness(0) invert(1); /* Hace los iconos de la lista blancos */
+    opacity: 1;
+}
+
+/* ===== Footer con el MISMO degradado de la cabecera ===== */
+.footer.footer-gradient {
+    /* misma paleta que el header */
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    color: #fff !important;
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+}
+
+/* Forzar el fondo del footer en todas las páginas */
+footer.footer.footer-gradient,
+div th\\:fragment="footer" footer,
+.footer-gradient {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    color: #fff !important;
+}
+
+/* Legibilidad de textos y enlaces sobre degradado */
+.footer.footer-gradient h5,
+.footer.footer-gradient small,
+.footer.footer-gradient p,
+.footer.footer-gradient li,
+.footer.footer-gradient a,
+.footer.footer-gradient span,
+.footer.footer-gradient div { color: #fff !important; }
+
+.footer.footer-gradient .text-light-emphasis,
+.footer.footer-gradient .text-white-50,
+.footer.footer-gradient .text-muted { color: #fff !important; }
+
+.footer.footer-gradient hr { border-color: rgba(255,255,255,.35); }
+
+/* Botón social redondo (con aro dorado/contraste sobre degradado) */
+.footer.footer-gradient .social-btn-img {
+    background: rgba(0,0,0,.25);
+    box-shadow: 0 0 0 2px #ffd35c inset; /* aro dorado */
+}
+.footer.footer-gradient .social-btn-img img {
+    filter: brightness(0) invert(1) brightness(1.5);
+    width: 24px;
+    height: 24px;
+}
+
+/* Iconitos de la lista "Extra Links" en degradado */
+.footer.footer-gradient .li-ico {
+    filter: brightness(0) invert(1) brightness(1.5);
+    opacity: 1;
+    width: 18px;
+    height: 18px;
+}
+
+/* ===== Tarjetas (formularios, etc.) ===== */
+.card {
+    background-color: rgba(255,255,255,0.9);
+    border-radius: 12px;
+}
+
+/* ===== FOOTER OVERRIDE - AL FINAL PARA MAYOR PRIORIDAD ===== */
+/* Forzar el fondo del footer en todas las páginas - SOBRESCRIBIR BOOTSTRAP */
+footer {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}
+
+.footer {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}
+
+.footer-gradient {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}
+
+/* Sobrescribir clases específicas de Bootstrap */
+.py-5 {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+}
+
+.mt-5 {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+}
+
+.text-white {
+    color: #fff !important;
+}
+
+/* Forzar todos los elementos del footer */
+footer * {
+    color: #fff !important;
+}
+
+footer h5,
+footer p,
+footer small,
+footer span,
+footer li,
+footer a {
+    color: #fff !important;
+}
+
+/* ===== Footer General - SOBRESCRIBIR BOOTSTRAP ===== */
+footer,
+.footer,
+.footer-gradient,
+footer.footer.footer-gradient,
+div[th\\:fragment="footer"] footer,
+div[th\\:fragment="footer"] .footer {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}
+
+/* Sobrescribir cualquier regla de Bootstrap para el footer */
+body footer,
+main + footer,
+.container + footer,
+.py-5.mt-5.text-white,
+footer.py-5.mt-5.text-white {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}
+
+/* Forzar el fondo en cualquier contexto */
+* footer,
+* .footer,
+* [class*="footer"] {
+    background: linear-gradient(90deg, #ff69b4, #ffcc33) !important;
+    background-color: transparent !important;
+    color: #fff !important;
+}

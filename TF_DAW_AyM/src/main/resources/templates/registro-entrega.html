@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Entrega - AyM Designers</title>
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome para iconos -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Estilos globales -->
+    <link rel="stylesheet" href="/css/styles.css" th:href="@{/css/styles.css}">
+    
+    <style>
+        .form-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-section {
+            background: linear-gradient(135deg, #ff69b4 0%, #ffcc33 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            color: white;
+        }
+        
+        .btn-registrar {
+            background: linear-gradient(90deg, #ffcc33, #ffd700);
+            border: none;
+            color: #333;
+            font-weight: bold;
+            padding: 12px 30px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-registrar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+        
+        .form-control:focus {
+            border-color: #ff69b4;
+            box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.25);
+        }
+        
+        .form-select:focus {
+            border-color: #ff69b4;
+            box-shadow: 0 0 0 0.2rem rgba(255, 105, 180, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- Contenido -->
+<main class="container py-4">
+    <!-- Título con gradiente -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="text-center py-4" style="background: linear-gradient(90deg, #ff69b4, #ffcc33); border-radius: 15px;">
+                <h1 class="display-4 fw-bold text-white mb-2">Registro de Entrega</h1>
+                <p class="text-white mb-0">Registra una nueva entrega de producto</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="row mb-3">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-2">
+                <a href="/entregas" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> ← Regresar
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sección de información -->
+        <div class="col-lg-3 mb-4">
+            <div class="info-section h-100">
+                <h4 class="fw-bold mb-2">
+                    <i class="fas fa-truck me-2"></i>
+                    ¡Registrar Entrega!
+                </h4>
+                <p class="mb-3 small">Registra una nueva entrega con toda la información del cliente y producto.</p>
+                
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">INFORMACIÓN REQUERIDA</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-1"><i class="fas fa-check-circle me-1"></i> Datos del cliente</li>
+                        <li class="mb-1"><i class="fas fa-check-circle me-1"></i> Producto a entregar</li>
+                        <li class="mb-1"><i class="fas fa-check-circle me-1"></i> Dirección de entrega</li>
+                        <li class="mb-1"><i class="fas fa-check-circle me-1"></i> Teléfono de contacto</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-3">
+                    <h6 class="fw-bold mb-2">SEGUIMIENTO</h6>
+                    <p class="mb-0 small">Podrás rastrear el estado de la entrega en tiempo real.</p>
+                </div>
+                
+                <div>
+                    <h6 class="fw-bold mb-2">SOPORTE</h6>
+                    <p class="mb-0 small">Disponible 24 horas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulario -->
+        <div class="col-lg-9">
+            <div class="form-section">
+                <!-- Mensajes de error y éxito -->
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+                <div th:if="${msg}" class="alert alert-success" th:text="${msg}"></div>
+                
+                <form th:action="@{/registro-entrega}" method="post" class="needs-validation" novalidate>
+                    <div class="row">
+                        <!-- Fila 1: Cliente - Teléfono -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="cliente" class="form-label fw-bold">Cliente *</label>
+                                <input type="text" class="form-control" id="cliente" name="cliente" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingresa el nombre del cliente.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="telefono" class="form-label fw-bold">Teléfono *</label>
+                                <input type="tel" class="form-control" id="telefono" name="telefono" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingresa el teléfono del cliente.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Fila 2: Producto - Estado -->
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="producto" class="form-label fw-bold">Producto *</label>
+                                <input type="text" class="form-control" id="producto" name="producto" required>
+                                <div class="invalid-feedback">
+                                    Por favor ingresa el producto a entregar.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="estado" class="form-label fw-bold">Estado *</label>
+                                <select class="form-select" id="estado" name="estado" required>
+                                    <option value="">Selecciona el estado</option>
+                                    <option value="Pendiente">Pendiente</option>
+                                    <option value="En camino">En camino</option>
+                                    <option value="Entregado">Entregado</option>
+                                </select>
+                                <div class="invalid-feedback">
+                                    Por favor selecciona el estado de la entrega.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fila 3: Dirección -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="direccion" class="form-label fw-bold">Dirección de Entrega *</label>
+                                <textarea class="form-control" id="direccion" name="direccion" rows="3" required></textarea>
+                                <div class="invalid-feedback">
+                                    Por favor ingresa la dirección de entrega.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fila 4: Observaciones -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="mb-3">
+                                <label for="observaciones" class="form-label fw-bold">Observaciones</label>
+                                <textarea class="form-control" id="observaciones" name="observaciones" rows="2" placeholder="Observaciones adicionales (opcional)"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Botones -->
+                    <div class="d-flex gap-3 justify-content-center mt-4">
+                        <button type="submit" class="btn btn-registrar">
+                            <i class="fas fa-truck me-2"></i>Registrar Entrega
+                        </button>
+                        <a href="/entregas" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Validación del formulario
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+
+</body>
+</html>
